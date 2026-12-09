@@ -87,7 +87,7 @@ function toRows(shift: ShiftWithAssignments | null): Row[] {
 // min-h-11 = 44px cho ngón tay; text-base ngăn Safari iOS phóng to trang khi
 // focus. Từ 640px trở lên trả về kích thước cũ của bản PC.
 const inputClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 
 const lockedInputClass =
   'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-base sm:text-sm text-slate-500 outline-none cursor-not-allowed'
@@ -538,7 +538,7 @@ export function ShiftModal({
             )}
             <button
               type="button"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+              className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
               onClick={onClose}
               disabled={saving}
             >
@@ -547,7 +547,7 @@ export function ShiftModal({
             {dirty && (
               <button
                 type="button"
-                className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={handleSave}
                 disabled={!canSave}
               >
@@ -562,7 +562,7 @@ export function ShiftModal({
             </span>
             <button
               type="button"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+              className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
               onClick={() => setConfirmingDelete(false)}
               disabled={saving}
             >
@@ -570,7 +570,7 @@ export function ShiftModal({
             </button>
             <button
               type="button"
-              className="rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-rose-500 disabled:opacity-60"
+              className="glass-btn-solid rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-rose-500 disabled:opacity-60"
               onClick={handleDelete}
               disabled={saving}
             >
@@ -598,7 +598,7 @@ export function ShiftModal({
             )}
             <button
               type="button"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+              className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
               onClick={onClose}
               disabled={saving}
             >
@@ -606,7 +606,7 @@ export function ShiftModal({
             </button>
             <button
               type="button"
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
               onClick={handleSave}
               disabled={saveBlocked}
             >
@@ -626,7 +626,7 @@ export function ShiftModal({
             role="group"
             aria-label={t('shift.mode.label')}
             data-tour="mode-toggle"
-            className="flex rounded-md bg-slate-100 p-0.5 sm:inline-flex"
+            className="glass-btn flex rounded-md bg-slate-100 p-0.5 sm:inline-flex"
           >
             {(
               [
@@ -646,7 +646,7 @@ export function ShiftModal({
                 aria-pressed={mode === id}
                 className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded px-3 text-sm font-medium transition sm:min-h-0 sm:flex-none sm:py-1 ${
                   mode === id
-                    ? 'bg-white text-indigo-700 shadow-xs'
+                    ? 'glass-seg-active bg-white text-indigo-700 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -805,7 +805,7 @@ export function ShiftModal({
                   type="button"
                   onClick={addRow}
                   disabled={addableIds.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="glass-btn inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   {restricted ? t('shift.addMe') : t('shift.addStaff')}
@@ -864,8 +864,8 @@ export function ShiftModal({
                             error
                               ? 'border-rose-300 bg-rose-50/40'
                               : isHighlighted
-                                ? 'border-indigo-400 ring-2 ring-indigo-500/20'
-                                : 'border-slate-200'
+                                ? 'glass-inset border-indigo-400 ring-2 ring-indigo-500/20'
+                                : 'glass-inset border-slate-200'
                           }`}
                         >
                           <div className="flex flex-wrap items-end gap-3">

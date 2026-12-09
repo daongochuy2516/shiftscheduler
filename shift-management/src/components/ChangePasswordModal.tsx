@@ -10,7 +10,7 @@ import { Modal } from './Modal'
 const MIN_LENGTH = 6
 
 const inputClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 const labelClass = 'block text-xs font-medium text-slate-600 mb-1'
 
 export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
@@ -68,7 +68,7 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
         <>
           <button
             type="button"
-            className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+            className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
             onClick={onClose}
             disabled={saving}
           >
@@ -77,7 +77,7 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
           <button
             type="submit"
             form="change-password-form"
-            className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
             disabled={!canSubmit}
           >
             {saving ? t('pwd.saving') : t('pwd.submit')}

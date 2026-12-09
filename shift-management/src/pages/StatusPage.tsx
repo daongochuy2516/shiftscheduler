@@ -202,7 +202,7 @@ export function StatusPage() {
           type="button"
           onClick={recheck}
           disabled={checking}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-60"
+          className="glass-btn ml-auto inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-60"
         >
           <RotateCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} />
           {t('status.recheck')}
@@ -522,8 +522,8 @@ function FooterButton({
   children: ReactNode
 }) {
   const toneClass = {
-    default: 'border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-50',
-    primary: 'bg-indigo-600 text-white hover:bg-indigo-700',
+    default: 'glass-btn border border-slate-300 bg-white text-slate-700 shadow-xs hover:bg-slate-50',
+    primary: 'btn-gradient bg-indigo-600 text-white hover:bg-indigo-700',
     ghost: 'text-slate-500 hover:bg-slate-100 hover:text-slate-800',
     danger: 'text-rose-600 hover:bg-rose-50',
     armed: 'bg-rose-600 text-white',
@@ -609,130 +609,135 @@ function AppCard() {
   const build = format(new Date(__APP_BUILD__), 'HH:mm · dd/MM/yyyy')
 
   return (
-    <Card
-      icon={Smartphone}
-      title={t('status.app')}
-      tone={tone}
-      label={t(label)}
-      footer={
-        <>
-          <span className="text-xs text-slate-500">
-            {t('status.app.versionHint')}{' '}
-            <span className="text-slate-700 tabular-nums select-text">{build}</span>
-          </span>
-          {sw.supported && (
-            <span className="ml-auto">
-              {sw.needRefresh ? (
-                <FooterButton icon={RotateCw} tone="primary" onClick={applyUpdate}>
-                  {t('status.app.update')}
-                </FooterButton>
-              ) : (
-                <FooterButton
-                  icon={upToDate ? Check : RotateCw}
-                  tone="ghost"
-                  spinning={sw.checking}
-                  onClick={() => void handleCheck()}
-                  disabled={sw.checking || !online}
-                >
-                  {sw.checking
-                    ? t('status.app.checking')
-                    : upToDate
-                      ? t('status.app.upToDate')
-                      : t('status.app.check')}
-                </FooterButton>
-              )}
-            </span>
-          )}
-        </>
-      }
-    >
-      <dl className="divide-y divide-slate-100">
-        <Row nowrap label={t('status.app.mode')}>
-          {install.standalone ? t('status.app.standalone') : t('status.app.browser')}
-        </Row>
-        {sw.supported && (
+    // Hộp thoại nằm ngoài thẻ `glass`: nếu sau này thẻ kính có
+    // `backdrop-filter`, nó thành khung chứa của phần tử `fixed` bên trong và
+    // hộp thoại bị nhốt trong thẻ.
+    <>
+      <Card
+        icon={Smartphone}
+        title={t('status.app')}
+        tone={tone}
+        label={t(label)}
+        footer={
           <>
-            <Row label={t('status.app.sw')}>
-              <Indicator tone={tone}>
-                {t(
-                  sw.needRefresh
-                    ? 'status.app.sw.waiting'
-                    : sw.ready
-                      ? 'status.app.sw.active'
-                      : 'status.app.settingUp',
+            <span className="text-xs text-slate-500">
+              {t('status.app.versionHint')}{' '}
+              <span className="text-slate-700 tabular-nums select-text">{build}</span>
+            </span>
+            {sw.supported && (
+              <span className="ml-auto">
+                {sw.needRefresh ? (
+                  <FooterButton icon={RotateCw} tone="primary" onClick={applyUpdate}>
+                    {t('status.app.update')}
+                  </FooterButton>
+                ) : (
+                  <FooterButton
+                    icon={upToDate ? Check : RotateCw}
+                    tone="ghost"
+                    spinning={sw.checking}
+                    onClick={() => void handleCheck()}
+                    disabled={sw.checking || !online}
+                  >
+                    {sw.checking
+                      ? t('status.app.checking')
+                      : upToDate
+                        ? t('status.app.upToDate')
+                        : t('status.app.check')}
+                  </FooterButton>
                 )}
-              </Indicator>
-            </Row>
-            <Row nowrap label={t('status.app.shell')} hint={t('status.app.shellHint')}>
-              {shell === undefined ? (
-                <Pending />
-              ) : shell === null ? (
-                t('status.app.settingUp')
-              ) : (
-                <span className="tabular-nums">
-                  {t('status.app.shellValue', {
-                    count: shell.files,
-                    size: formatBytes(shell.bytes, lang),
-                  })}
-                </span>
-              )}
-            </Row>
+              </span>
+            )}
           </>
-        )}
-        <Row
-          nowrap
-          label={t('status.app.install')}
-          hint={
-            install.standalone
-              ? undefined
-              : install.canPrompt
-                ? t('status.app.installHint')
-                : install.manualIos
-                  ? t('status.app.installIosHint')
-                  : !import.meta.env.PROD
-                    ? undefined
-                    : install.promptSupported
-                      ? t('status.app.installNotOfferedHint')
-                      : t('status.app.installOtherHint')
-          }
-        >
-          {install.standalone ? (
-            <Indicator tone="ok">{t('status.app.installed')}</Indicator>
-          ) : install.canPrompt || install.manualIos ? (
-            <FooterButton
-              icon={Download}
-              tone="primary"
-              onClick={() => void handleInstall()}
-              disabled={installing}
-            >
-              {install.canPrompt ? t('status.app.installNow') : t('status.app.installHow')}
-            </FooterButton>
-          ) : (
-            // Dev không có manifest nên trình duyệt không bao giờ mời cài.
-            // Chrome / Edge không mời khi app đã cài trên máy (mở bằng tab
-            // thường): đừng báo "không hỗ trợ" trên chính trình duyệt hỗ trợ.
-            t(
-              !import.meta.env.PROD
-                ? 'status.app.devOff'
-                : install.promptSupported
-                  ? 'status.app.installNotOffered'
-                  : 'status.app.installUnsupported',
-            )
+        }
+      >
+        <dl className="divide-y divide-slate-100">
+          <Row nowrap label={t('status.app.mode')}>
+            {install.standalone ? t('status.app.standalone') : t('status.app.browser')}
+          </Row>
+          {sw.supported && (
+            <>
+              <Row label={t('status.app.sw')}>
+                <Indicator tone={tone}>
+                  {t(
+                    sw.needRefresh
+                      ? 'status.app.sw.waiting'
+                      : sw.ready
+                        ? 'status.app.sw.active'
+                        : 'status.app.settingUp',
+                  )}
+                </Indicator>
+              </Row>
+              <Row nowrap label={t('status.app.shell')} hint={t('status.app.shellHint')}>
+                {shell === undefined ? (
+                  <Pending />
+                ) : shell === null ? (
+                  t('status.app.settingUp')
+                ) : (
+                  <span className="tabular-nums">
+                    {t('status.app.shellValue', {
+                      count: shell.files,
+                      size: formatBytes(shell.bytes, lang),
+                    })}
+                  </span>
+                )}
+              </Row>
+            </>
           )}
-        </Row>
-      </dl>
+          <Row
+            nowrap
+            label={t('status.app.install')}
+            hint={
+              install.standalone
+                ? undefined
+                : install.canPrompt
+                  ? t('status.app.installHint')
+                  : install.manualIos
+                    ? t('status.app.installIosHint')
+                    : !import.meta.env.PROD
+                      ? undefined
+                      : install.promptSupported
+                        ? t('status.app.installNotOfferedHint')
+                        : t('status.app.installOtherHint')
+            }
+          >
+            {install.standalone ? (
+              <Indicator tone="ok">{t('status.app.installed')}</Indicator>
+            ) : install.canPrompt || install.manualIos ? (
+              <FooterButton
+                icon={Download}
+                tone="primary"
+                onClick={() => void handleInstall()}
+                disabled={installing}
+              >
+                {install.canPrompt ? t('status.app.installNow') : t('status.app.installHow')}
+              </FooterButton>
+            ) : (
+              // Dev không có manifest nên trình duyệt không bao giờ mời cài.
+              // Chrome / Edge không mời khi app đã cài trên máy (mở bằng tab
+              // thường): đừng báo "không hỗ trợ" trên chính trình duyệt hỗ trợ.
+              t(
+                !import.meta.env.PROD
+                  ? 'status.app.devOff'
+                  : install.promptSupported
+                    ? 'status.app.installNotOffered'
+                    : 'status.app.installUnsupported',
+              )
+            )}
+          </Row>
+        </dl>
+        {/* Không có service worker thì các dòng về nó chỉ toàn "—": nói lý do
+            một lần, căn giữa phần còn lại của thẻ (thẻ bên cạnh cao hơn). */}
+        {!sw.supported && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 border-t border-slate-100 px-6 py-6 text-center">
+            <CloudOff className="h-6 w-6 text-slate-300" />
+            <p className="max-w-sm text-sm text-slate-500 select-text">
+              {t(import.meta.env.PROD ? 'status.app.unsupportedNote' : 'status.app.devNote')}
+            </p>
+          </div>
+        )}
+      </Card>
       {installHelpOpen && <InstallHelpModal onClose={() => setInstallHelpOpen(false)} />}
-      {/* Không có service worker thì các dòng về nó chỉ toàn "—": nói lý do
-          một lần, căn giữa phần còn lại của thẻ (thẻ bên cạnh cao hơn). */}
-      {!sw.supported && (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 border-t border-slate-100 px-6 py-6 text-center">
-          <CloudOff className="h-6 w-6 text-slate-300" />
-          <p className="max-w-sm text-sm text-slate-500 select-text">
-            {t(import.meta.env.PROD ? 'status.app.unsupportedNote' : 'status.app.devNote')}
-          </p>
-        </div>
-      )}
-    </Card>
+    </>
   )
 }
 
@@ -983,7 +988,7 @@ function Card({
   children: ReactNode
 }) {
   return (
-    <section className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+    <section className="flex flex-col overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
       <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
         <Icon className="h-4 w-4 text-slate-400" />
         <h2 className="font-medium text-slate-900">{title}</h2>

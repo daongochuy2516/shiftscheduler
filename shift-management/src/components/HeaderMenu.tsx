@@ -12,6 +12,7 @@ import {
   Monitor,
   Moon,
   MoonStar,
+  Palette,
   Sun,
   UserCog,
   Network,
@@ -20,7 +21,7 @@ import {
 import { useI18n } from '../i18n/I18nContext'
 import type { TranslationKey } from '../i18n/translations'
 import { useNotifications } from '../notifications/NotificationContext'
-import { useTheme, type ThemePref } from '../theme/ThemeContext'
+import { useTheme, type BaseThemePref } from '../theme/ThemeContext'
 import { useExitAnimation } from './useExitAnimation'
 import { useTwoStep } from './useTwoStep'
 
@@ -29,7 +30,7 @@ const IS_MAC = /Mac|iPhone|iPad/.test(navigator.userAgent)
 const COPY_LINK_KEYS = IS_MAC ? ['⌘', '⇧', 'L'] : ['Ctrl', 'Shift', 'L']
 const PALETTE_KEYS = IS_MAC ? ['⌘', 'K'] : ['Ctrl', 'K']
 
-const THEMES: { id: ThemePref; icon: typeof Sun; label: TranslationKey }[] = [
+const THEMES: { id: BaseThemePref; icon: typeof Sun; label: TranslationKey }[] = [
   { id: 'system', icon: Monitor, label: 'theme.systemShort' },
   { id: 'light', icon: Sun, label: 'theme.light' },
   { id: 'dark', icon: Moon, label: 'theme.dark' },
@@ -54,6 +55,7 @@ export function HeaderMenu({
   onInstall,
   onCopyLink,
   onChangePassword,
+  onCustomizeTheme,
   onSignOut,
   signingOut,
 }: {
@@ -62,11 +64,13 @@ export function HeaderMenu({
   onInstall?: () => void
   onCopyLink: () => void
   onChangePassword: () => void
+  /** Mở ngăn Giao diện (ThemeDrawer). */
+  onCustomizeTheme: () => void
   onSignOut: () => void
   signingOut: boolean
 }) {
   const { t, lang, setLang } = useI18n()
-  const { pref, setPref } = useTheme()
+  const { pref, setPref, custom } = useTheme()
   const { setCenterOpen } = useNotifications()
   const navigate = useNavigate()
   // Đăng xuất phải bấm hai lần: lỡ tay một lần là mất phiên đang làm.
@@ -94,8 +98,10 @@ export function HeaderMenu({
     }
   }, [open])
 
-  const theme = THEMES.find((o) => o.id === pref) ?? THEMES[0]
-  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]
+  // Đang dùng giao diện gradient: dòng ghi tên của nó, bấm tiếp là về Hệ
+  // thống (đầu vòng) — vòng đổi chỉ gồm bốn chế độ có sẵn.
+  const theme = THEMES.find((o) => o.id === pref) ?? null
+  const nextTheme = theme ? THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] : THEMES[0]
 
   /**
    * Bấm một dòng là xong việc của menu — trừ giao diện và ngôn ngữ, bấm tiếp
@@ -164,12 +170,18 @@ export function HeaderMenu({
             onClick={() => run(() => setCenterOpen(true))}
           />
           <Item
-            icon={theme.icon}
+            icon={theme?.icon ?? Palette}
             tour="menu-theme"
             label={t('theme.label')}
-            value={t(theme.label)}
+            value={theme ? t(theme.label) : (custom?.name ?? t('theme.custom'))}
             tooltip={t('menu.themeNext', { theme: t(nextTheme.label) })}
             onClick={() => setPref(nextTheme.id)}
+          />
+          <Item
+            icon={Palette}
+            tour="menu-theme-custom"
+            label={t('theme.customize')}
+            onClick={() => run(onCustomizeTheme)}
           />
           <Item
             icon={Languages}
@@ -241,7 +253,7 @@ function MenuPanel({ label, children }: { label: string; children: ReactNode }) 
       ref={ref}
       role="menu"
       aria-label={label}
-      className="menu-panel absolute top-full right-0 z-50 mt-2 w-72 rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-900/10"
+      className="menu-panel glass-float absolute top-full right-0 z-50 mt-2 w-72 rounded-xl bg-white p-1 shadow-lg ring-1 ring-slate-900/10"
     >
       {children}
     </div>
@@ -319,7 +331,7 @@ function Item({
     >
       <Icon className={`h-4 w-4 shrink-0 transition-colors ${iconTone}`} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {value && <span className="shrink-0 text-xs text-slate-500">{value}</span>}
+      {value && <span className="max-w-32 shrink-0 truncate text-xs text-slate-500">{value}</span>}
       {keys && <Keys keys={keys} />}
     </button>
   )

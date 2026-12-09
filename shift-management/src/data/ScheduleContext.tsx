@@ -22,11 +22,16 @@ import type {
   ShiftTemplate,
   ShiftWithAssignments,
   TemplateInput,
+  ThemePreset,
+  ThemePresetInput,
   UUID,
 } from '../types'
+import { useAuth } from '../auth/AuthContext'
+import { useTheme } from '../theme/ThemeContext'
 import { backend, isRecordId } from './index'
 import { sortLocations } from '../lib/locations'
 import { isListed } from '../lib/profiles'
+import { OFFLINE_ERROR_MESSAGE, isNetworkError } from '../lib/network'
 import {
   createShiftStore,
   shiftQueryKey,
@@ -118,6 +123,53 @@ interface ScheduleContextValue {
     userId: UUID,
     locationIds: UUID[],
   ) => Promise<void>
+  /**
+   * Giao diện gradient đã lưu của mình (017), cũ trước mới sau. `null` = 017
+   * chưa chạy. `[]` trước khi tải xong.
+   */
+  themePresets: ThemePreset[] | null
+  /**
+   * Lần tải đầu đã xong chưa (có danh sách, hoặc biết chắc 017 chưa chạy).
+   * Tải lỗi (offline mà chưa có bản lưu) thì vẫn false: `[]` lúc đó không
+   * có nghĩa là "chưa lưu gì", đừng cho tạo / áp dụng như còn đủ 5 chỗ.
+   */
+  themePresetsLoaded: boolean
+  /**
+   * Cột `glass` của 018 đã có chưa — `false` thì trình chỉnh ẩn ô "Hiệu ứng
+   * kính" (lưu cũng không giữ được). `false` cả khi chưa tải xong, khi 017
+   * chưa chạy, và khi chỉ có bản lưu offline cũ. Bản mẫu luôn `true`.
+   */
+  themeGlassAvailable: boolean
+  /**
+   * Lỗi của lần tải gần nhất khi chưa có danh sách (offline chưa có bản lưu,
+   * lỗi máy chủ, quá giờ) — để ngăn giao diện hiện lý do + nút thử lại thay vì
+   * "Đang tải…" mãi. `null` khi đang tải hoặc đã tải được.
+   */
+  themePresetsError: string | null
+  /** Tải lại danh sách giao diện (nút Thử lại). */
+  retryThemePresets: () => void
+  /** Lưu giao diện mới, trả bản đã lưu để dùng ngay. Đủ 5 thì database từ chối. */
+  createThemePreset: (input: ThemePresetInput) => Promise<ThemePreset>
+  /**
+   * Sửa giao diện, trả bản mới nhất trong danh sách vừa đọc lại (có
+   * `updated_at` của máy chủ) để dùng ngay — `null` nếu không còn trong danh
+   * sách.
+   */
+  updateThemePreset: (id: UUID, input: ThemePresetInput) => Promise<ThemePreset | null>
+  deleteThemePreset: (id: UUID) => Promise<void>
+}
+
+/** Đúng các trường một lần lưu ghi lên giao diện (bỏ id, mốc thời gian nếu có). */
+function presetFields(input: ThemePresetInput): ThemePresetInput {
+  return {
+    name: input.name.trim(),
+    base: input.base,
+    colors: [...input.colors],
+    angle: input.angle,
+    intensity: input.intensity,
+    buttons: input.buttons,
+    glass: input.glass === true,
+  }
 }
 
 const ScheduleContext = createContext<ScheduleContextValue | null>(null)
@@ -145,6 +197,152 @@ export function ScheduleProvider({ children }: { children: ReactNode }) {
       mounted.current = false
     }
   }, [])
+
+  // ---- giao diện gradient đã lưu (017) ----
+  // Tải riêng, không theo `refresh`: không nằm trong Realtime và không đổi
+  // khi ai đó sửa lịch — tải lại theo mỗi sự kiện ca chỉ tốn mạng.
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+  const { syncPresets } = useTheme()
+  // Qua ref: ThemeContext có thể tạo hàm mới khi giao diện đổi, không để việc
+  // đó kéo theo tải lại danh sách.
+  const syncPresetsRef = useRef(syncPresets)
+  useEffect(() => {
+    syncPresetsRef.current = syncPresets
+  }, [syncPresets])
+  const [themePresets, setThemePresets] = useState<ThemePreset[] | null>([])
+  const [themePresetsLoaded, setThemePresetsLoaded] = useState(false)
+  const [themePresetsError, setThemePresetsError] = useState<string | null>(null)
+  const [themeGlassAvailable, setThemeGlassAvailable] = useState(false)
+  const themeGlassRef = useRef(false)
+  const themePresetsRef = useRef<ThemePreset[] | null>([])
+  // Lần tải mới nhất. Lưu xong và có mạng lại đều tải, kết quả về không theo
+  // thứ tự — chỉ lần bắt đầu sau cùng được ghi.
+  const presetLoadTicket = useRef(0)
+
+  const publishThemePresets = useCallback(
+    (owner: UUID, next: ThemePreset[] | null) => {
+      themePresetsRef.current = next
+      setThemePresets(next)
+      setThemePresetsLoaded(true)
+      setThemePresetsError(null)
+      // Giao diện đang dùng trên máy này đã bị xoá / sửa ở máy khác thì
+      // ThemeContext đổi theo.
+      syncPresetsRef.current(owner, next)
+    },
+    [],
+  )
+
+  /**
+   * Tải danh sách. `false` khi lỗi (offline chưa có bản lưu, lỗi máy chủ):
+   * khi đó KHÔNG gọi `syncPresets` — giữ nguyên giao diện đang dùng trên máy
+   * thay vì coi như nó đã bị xoá.
+   */
+  const loadThemePresets = useCallback(async (): Promise<boolean> => {
+    if (!userId) return false
+    const ticket = ++presetLoadTicket.current
+    setThemePresetsError(null)
+    try {
+      const next = await backend.listThemePresets()
+      if (mounted.current && ticket === presetLoadTicket.current) {
+        const glass = next?.glass === true
+        themeGlassRef.current = glass
+        setThemeGlassAvailable(glass)
+        publishThemePresets(userId, next?.presets ?? null)
+      }
+      return true
+    } catch (err) {
+      // Chỉ báo lỗi, không đụng danh sách / giao diện đang dùng (xem trên).
+      // Danh sách đã có thì ngăn vẫn hiện nó; lỗi chỉ hiện khi chưa có gì.
+      if (mounted.current && ticket === presetLoadTicket.current) {
+        // Lỗi mạng (không có bản lưu để đỡ) đổi thành câu offline cố định để
+        // LoadError dịch, thay vì "Failed to fetch" nguyên văn.
+        setThemePresetsError(
+          isNetworkError(err)
+            ? OFFLINE_ERROR_MESSAGE
+            : err instanceof Error
+              ? err.message
+              : String(err),
+        )
+      }
+      return false
+    }
+  }, [userId, publishThemePresets])
+
+  /**
+   * Sau mỗi lần ghi: đọc lại từ máy chủ. Ghi xong mà đọc lại hỏng (mạng chập
+   * chờn) thì sửa bản đang có theo đúng điều vừa ghi, để danh sách và giao
+   * diện đang dùng không giữ bản cũ.
+   */
+  const reloadThemePresets = useCallback(
+    async (patch: (list: ThemePreset[]) => ThemePreset[]) => {
+      if (await loadThemePresets()) return
+      const current = themePresetsRef.current
+      if (userId && mounted.current && current) {
+        publishThemePresets(userId, patch(current))
+      }
+    },
+    [loadThemePresets, publishThemePresets, userId],
+  )
+
+  // Provider mount lại mỗi lần đăng nhập nên đổi người dùng là tải từ đầu.
+  // Có mạng lại: lần tải lúc offline có thể đã lỗi hoặc lấy bản lưu cũ.
+  useEffect(() => {
+    const load = () => {
+      void loadThemePresets()
+    }
+    load()
+    window.addEventListener('online', load)
+    return () => window.removeEventListener('online', load)
+  }, [loadThemePresets])
+
+  const retryThemePresets = useCallback(() => {
+    void loadThemePresets()
+  }, [loadThemePresets])
+
+  const createThemePreset = useCallback(
+    async (input: ThemePresetInput) => {
+      const saved = await backend.createThemePreset(input)
+      await reloadThemePresets((list) => [
+        ...list.filter((p) => p.id !== saved.id),
+        saved,
+      ])
+      return saved
+    },
+    [reloadThemePresets],
+  )
+
+  const updateThemePreset = useCallback(
+    async (id: UUID, input: ThemePresetInput) => {
+      await backend.updateThemePreset(id, input)
+      const updatedAt = new Date().toISOString()
+      await reloadThemePresets((list) =>
+        list.map((p) =>
+          p.id === id
+            ? {
+                ...p,
+                ...presetFields(input),
+                // Chưa có cột (018) thì máy chủ không giữ được lựa chọn kính.
+                glass: themeGlassRef.current && input.glass === true,
+                updated_at: updatedAt,
+              }
+            : p,
+        ),
+      )
+      // Lấy từ danh sách vừa đọc lại: ghép `input` vào bản cũ thì mang
+      // `updated_at` cũ, máy này sẽ lưu một mốc lệch với máy chủ.
+      return themePresetsRef.current?.find((p) => p.id === id) ?? null
+    },
+    [reloadThemePresets],
+  )
+
+  const deleteThemePreset = useCallback(
+    async (id: UUID) => {
+      await backend.deleteThemePreset(id)
+      await reloadThemePresets((list) => list.filter((p) => p.id !== id))
+    },
+    [reloadThemePresets],
+  )
 
   const loadMeta = useCallback(async () => {
     try {
@@ -354,6 +552,14 @@ export function ScheduleProvider({ children }: { children: ReactNode }) {
       updateLocation,
       deleteLocation,
       claimTemplate,
+      themePresets,
+      themePresetsLoaded,
+      themeGlassAvailable,
+      themePresetsError,
+      retryThemePresets,
+      createThemePreset,
+      updateThemePreset,
+      deleteThemePreset,
     }),
     [
       store,
@@ -385,6 +591,14 @@ export function ScheduleProvider({ children }: { children: ReactNode }) {
       updateLocation,
       deleteLocation,
       claimTemplate,
+      themePresets,
+      themePresetsLoaded,
+      themeGlassAvailable,
+      themePresetsError,
+      retryThemePresets,
+      createThemePreset,
+      updateThemePreset,
+      deleteThemePreset,
     ],
   )
 

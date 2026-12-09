@@ -159,7 +159,7 @@ export function HelpPage() {
       ))}
 
       {/* ---- các bài từng bước ---- */}
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
+      <section className="rounded-xl glass bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
         <h2 className="flex items-center gap-2 text-sm font-medium text-slate-900">
           <GraduationCap className="h-4 w-4 text-indigo-500" />
           {t('help.tours')}
@@ -200,7 +200,7 @@ export function HelpPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('help.search')}
                 aria-label={t('help.search')}
-                className="min-h-11 w-full rounded-md border border-slate-300 bg-white py-1.5 pr-2.5 pl-8 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:min-h-0 sm:text-sm"
+                className="glass-field min-h-11 w-full rounded-md border border-slate-300 bg-white py-1.5 pr-2.5 pl-8 text-base text-slate-900 shadow-xs outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:min-h-0 sm:text-sm"
               />
             </label>
             <p className="mt-3 mb-1 hidden px-2 text-xs font-medium text-slate-400 lg:block">
@@ -225,7 +225,7 @@ export function HelpPage() {
         {/* ---- nội dung ---- */}
         <div className="min-w-0 space-y-4">
           {shown.length === 0 && (
-            <p className="rounded-xl bg-white px-4 py-10 text-center text-sm text-slate-500 shadow-sm ring-1 ring-slate-900/5">
+            <p className="rounded-xl glass bg-white px-4 py-10 text-center text-sm text-slate-500 shadow-sm ring-1 ring-slate-900/5">
               {t('help.noResults')}
             </p>
           )}
@@ -291,7 +291,7 @@ function SectionCard({
   return (
     <article
       id={`help-${s.id}`}
-      className="scroll-mt-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5 sm:p-5"
+      className="scroll-mt-4 rounded-xl glass bg-white p-4 shadow-sm ring-1 ring-slate-900/5 sm:p-5"
     >
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         {collapsible ? (
@@ -314,7 +314,7 @@ function SectionCard({
           <button
             type="button"
             onClick={() => onTour(s.tour!)}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-indigo-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 sm:min-h-0 sm:py-1.5"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md btn-gradient bg-indigo-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 sm:min-h-0 sm:py-1.5"
           >
             <Play className="h-3.5 w-3.5" />
             {t('help.startTour')}

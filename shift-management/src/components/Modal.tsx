@@ -1,18 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AlertTriangle, X } from 'lucide-react'
 import { useI18n } from '../i18n/I18nContext'
-import { scrollRoot } from '../lib/scrollRoot'
 import { useExitAnimation } from './useExitAnimation'
+import { useOverlayStack } from './overlayStack'
 
-/**
- * Các Modal đang mở, theo thứ tự mở. Esc chỉ đóng cái trên cùng: hộp xác
- * nhận mở đè lên form ca thì Esc đóng hộp xác nhận, form vẫn còn.
- */
-const openModals: object[] = []
 /** Cảnh báo "chưa lưu" giữ bao lâu; quá thì ✕ / Esc lại phải bấm hai lần. */
 const UNSAVED_CONFIRM_MS = 4000
-/** Giá trị `overflow` trước khi Modal đầu tiên khoá cuộn, trả lại khi cái cuối đóng. */
-let unlocked: { el: HTMLElement; overflow: string }[] = []
 
 /**
  * Hộp thoại chung.
@@ -71,47 +64,14 @@ export function Modal({
     else setWarned(true)
   }
 
-  // `requestClose` đổi mỗi lần vẽ. Giữ bản mới nhất ở ref để phần đăng ký
-  // dưới đây chạy đúng một lần khi mount — đăng ký lại mỗi lần vẽ sẽ đẩy
-  // Modal nằm dưới lên đầu ngăn xếp.
-  const requestCloseRef = useRef(requestClose)
-  useEffect(() => {
-    requestCloseRef.current = requestClose
-  })
-
-  useEffect(() => {
-    const token = {}
-    // Khoá cả trang (mobile) lẫn khung cuộn nội dung (desktop). Khung đó có
-    // `scrollbar-gutter: stable` nên khoá lại không làm nội dung giật. Khoá
-    // một lần cho cả chồng Modal: đóng không theo thứ tự (hộp dưới đóng
-    // trước) vẫn trả đúng giá trị cũ.
-    if (openModals.length === 0) {
-      unlocked = [document.documentElement, scrollRoot()]
-        .filter((el): el is HTMLElement => el !== null)
-        .map((el) => ({ el, overflow: el.style.overflow }))
-      unlocked.forEach(({ el }) => (el.style.overflow = 'hidden'))
-    }
-    openModals.push(token)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || openModals[openModals.length - 1] !== token) return
-      requestCloseRef.current()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      const index = openModals.indexOf(token)
-      if (index >= 0) openModals.splice(index, 1)
-      document.removeEventListener('keydown', onKey)
-      if (openModals.length === 0) {
-        unlocked.forEach(({ el, overflow }) => (el.style.overflow = overflow))
-        unlocked = []
-      }
-    }
-  }, [])
+  // Esc chỉ đóng lớp trên cùng; khoá cuộn dùng chung với mọi lớp phủ khác
+  // (xem overlayStack.ts).
+  useOverlayStack(requestClose)
 
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-start sm:p-6"
+      className="modal-root fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-start sm:p-6"
       onMouseDown={(e) => {
         if (e.target !== e.currentTarget) return
         // Bấm nền là dễ lỡ tay nhất: có thay đổi chưa lưu thì không bao giờ
@@ -131,7 +91,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`modal-panel relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl ring-1 ring-slate-900/10 sm:my-auto sm:max-h-[calc(100dvh-6rem)] sm:rounded-xl ${width}`}
+        className={`modal-panel glass-float relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl ring-1 ring-slate-900/10 sm:my-auto sm:max-h-[calc(100dvh-6rem)] sm:rounded-xl ${width}`}
       >
         {/* Tay nắm: dấu hiệu quen thuộc cho biết đây là tấm kéo từ đáy lên. */}
         <div className="flex justify-center pt-2 pb-1 sm:hidden">
@@ -184,7 +144,7 @@ export function Modal({
 
         {footer && (
           <footer
-            className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5"
+            className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5 glass-footer"
             style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
           >
             {footer}

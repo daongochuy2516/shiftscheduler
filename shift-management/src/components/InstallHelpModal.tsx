@@ -14,7 +14,7 @@ export function InstallHelpModal({ onClose }: { onClose: () => void }) {
         <li>{t('pwa.iosStep2')}</li>
         <li>{t('pwa.iosStep3')}</li>
       </ol>
-      <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600 select-text">
+      <p className="glass-inset mt-4 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600 select-text">
         {t('pwa.iosNote')}
       </p>
     </Modal>

@@ -160,11 +160,11 @@ export const TOURS: Record<TourId, Tour> = {
         text: {
           vi: {
             title: 'Menu',
-            body: 'Thông báo, giao diện sáng / tối, Trạng thái, Hướng dẫn, đổi mật khẩu và đăng xuất đều nằm trong nút lưới này.',
+            body: 'Thông báo, giao diện (sáng / tối / gradient), Trạng thái, Hướng dẫn, đổi mật khẩu và đăng xuất đều nằm trong nút lưới này.',
           },
           en: {
             title: 'Menu',
-            body: 'Notifications, light / dark theme, Status, Help, change password and sign out all live behind this grid button.',
+            body: 'Notifications, theme (light / dark / gradient), Status, Help, change password and sign out all live behind this grid button.',
           },
         },
       },
@@ -174,11 +174,11 @@ export const TOURS: Record<TourId, Tour> = {
         text: {
           vi: {
             title: 'Tài khoản',
-            body: 'Bấm avatar để mở: Tổng kết, Nhật ký, Hướng dẫn, đổi mật khẩu, ngôn ngữ, giao diện và đăng xuất.',
+            body: 'Bấm avatar để mở: Hồ sơ, Tổng kết, Nhật ký, Hướng dẫn, giao diện, ngôn ngữ, đổi mật khẩu và đăng xuất.',
           },
           en: {
             title: 'Your account',
-            body: 'Tap your avatar for Summary, Activity, Help, change password, language, theme and sign out.',
+            body: 'Tap your avatar for Profile, Summary, Activity, Help, theme, language, change password and sign out.',
           },
         },
       },
@@ -522,8 +522,17 @@ export const TOURS: Record<TourId, Tour> = {
         ensure: ['menu'],
         screen: 'desktop',
         text: {
-          vi: { title: 'Giao diện', body: 'Bấm để đổi lần lượt Hệ thống → Sáng → Tối → Tối OLED (nền đen tuyền).' },
-          en: { title: 'Theme', body: 'Press to cycle System → Light → Dark → OLED dark (pure black).' },
+          vi: { title: 'Giao diện', body: 'Đổi lần lượt Hệ thống → Sáng → Tối → Tối OLED (nền đen tuyền). Khi đang dùng giao diện gradient, dòng này hiện tên giao diện; bấm để quay về Hệ thống.' },
+          en: { title: 'Theme', body: 'Cycles System → Light → Dark → OLED dark (pure black). With a gradient theme active, the row shows its name; press to return to System.' },
+        },
+      },
+      {
+        targets: ['menu-theme-custom'],
+        ensure: ['menu'],
+        screen: 'desktop',
+        text: {
+          vi: { title: 'Giao diện tuỳ chỉnh', body: 'Tạo nền gradient theo màu tự chọn, xem trước trên toàn ứng dụng. Có 5 mẫu dựng sẵn; mỗi tài khoản lưu tối đa 5 giao diện riêng, dùng được trên mọi thiết bị.' },
+          en: { title: 'Custom theme', body: 'Create a gradient background from your own colours, previewed across the whole app. Five templates are built in; each account can save up to 5 themes of its own, available on every device.' },
         },
       },
       {
@@ -556,8 +565,8 @@ export const TOURS: Record<TourId, Tour> = {
         targets: ['account-mobile'],
         screen: 'mobile',
         text: {
-          vi: { title: 'Tài khoản', body: 'Giao diện, ngôn ngữ, đổi mật khẩu, Hướng dẫn và đăng xuất (bấm hai lần) nằm trong bảng mở ra khi bấm avatar.' },
-          en: { title: 'Your account', body: 'Theme, language, change password, Help and sign out (press twice) are in the sheet behind your avatar.' },
+          vi: { title: 'Tài khoản', body: 'Hướng dẫn, giao diện, ngôn ngữ, đổi mật khẩu và đăng xuất (bấm hai lần) nằm trong bảng mở ra khi bấm avatar.' },
+          en: { title: 'Your account', body: 'Help, theme, language, change password and sign out (press twice) are in the sheet behind your avatar.' },
         },
       },
     ],

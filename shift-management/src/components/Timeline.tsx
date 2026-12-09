@@ -169,14 +169,14 @@ export function Timeline({
   return (
     <div
       data-tour="timeline"
-      className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5"
+      className="overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5"
     >
       <div className="overflow-x-auto">
         <div style={{ minWidth: LEFT_COL + trackWidth }}>
           {/* ---- hour header ---- */}
-          <div className="flex border-b border-slate-200 bg-slate-50">
+          <div className="glass-band flex border-b border-slate-200 bg-slate-50">
             <div
-              className="sticky left-0 z-20 shrink-0 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500"
+              className="glass-sticky sticky left-0 z-20 shrink-0 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500"
               style={{ width: LEFT_COL }}
             >
               {t('common.staff')}
@@ -230,7 +230,7 @@ export function Timeline({
                 >
                   <div
                     className={`sticky left-0 z-20 flex shrink-0 items-center gap-2 border-r border-slate-200 px-3 ${
-                      isMe ? 'bg-indigo-50' : 'bg-white'
+                      isMe ? 'glass-sticky-me bg-indigo-50' : 'glass-sticky bg-white'
                     }`}
                     style={{ width: LEFT_COL, height }}
                   >

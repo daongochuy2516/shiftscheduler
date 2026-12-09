@@ -18,6 +18,7 @@ import {
   Monitor,
   Moon,
   MoonStar,
+  Palette,
   Plus,
   ScrollText,
   Search,
@@ -33,7 +34,7 @@ import { useSchedule } from '../data/ScheduleContext'
 import { useI18n } from '../i18n/I18nContext'
 import type { Lang, TranslationKey } from '../i18n/translations'
 import { useNotifications } from '../notifications/NotificationContext'
-import { useTheme, type ThemePref } from '../theme/ThemeContext'
+import { useTheme, type BaseThemePref } from '../theme/ThemeContext'
 import { quickCalc, type CalcResult } from '../lib/quickCalc'
 import { scrollRoot } from '../lib/scrollRoot'
 import { uiCanManageTemplates, uiIsAdmin } from '../lib/uiBypass'
@@ -135,6 +136,7 @@ export function CommandPalette({
   onClaimTemplate,
   onManageLocations,
   onChangePassword,
+  onCustomizeTheme,
   onSignOut,
 }: {
   onClose: () => void
@@ -143,13 +145,15 @@ export function CommandPalette({
   /** Mở hộp Quản lý nơi trực (chỉ hiện lệnh với admin, khi đã chạy 012). */
   onManageLocations: () => void
   onChangePassword: () => void
+  /** Mở ngăn Giao diện (ThemeDrawer). */
+  onCustomizeTheme: () => void
   onSignOut: () => void
 }) {
   const { t, lang, setLang, dateLocale } = useI18n()
   const { user } = useAuth()
   // Danh sách để chọn / lọc người: bỏ tài khoản đang ẩn (quản lý…).
-  const { rosterProfiles, locationsAvailable } = useSchedule()
-  const { pref, setPref } = useTheme()
+  const { rosterProfiles, locationsAvailable, themePresets } = useSchedule()
+  const { pref, setPref, custom, applyPreset } = useTheme()
   const { setCenterOpen } = useNotifications()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -194,7 +198,7 @@ export function CommandPalette({
       navigate(path)
       return 'close' as const
     }
-    const themes: { id: ThemePref; icon: typeof Sun; label: TranslationKey; kw: string }[] = [
+    const themes: { id: BaseThemePref; icon: typeof Sun; label: TranslationKey; kw: string }[] = [
       { id: 'light', icon: Sun, label: 'theme.light', kw: 'giao dien sang theme light' },
       { id: 'dark', icon: Moon, label: 'theme.dark', kw: 'giao dien toi theme dark' },
       { id: 'oled', icon: MoonStar, label: 'theme.oled', kw: 'giao dien toi oled den tuyen amoled black theme dark' },
@@ -241,6 +245,19 @@ export function CommandPalette({
         keywords: th.kw,
         run: () => (setPref(th.id), 'close'),
       })),
+      {
+        id: 'act-theme-custom', group: 'action', icon: Palette, label: t('theme.customize'),
+        keywords: 'giao dien tuy chinh gradient mau nen theme custom customize preset mau co san discord',
+        run: () => (onCustomizeTheme(), 'close'),
+      },
+      // Giao diện đã lưu của mình: gõ tên là dùng được ngay, khỏi mở ngăn.
+      ...(themePresets ?? []).map((preset): Command => ({
+        id: `act-theme-preset-${preset.id}`, group: 'action', icon: Palette,
+        label: t('palette.theme', { theme: preset.name }),
+        hint: pref === 'custom' && custom?.presetId === preset.id ? t('palette.current') : undefined,
+        keywords: `giao dien theme gradient ${preset.name}`,
+        run: () => (applyPreset(preset), 'close'),
+      })),
       // Mỗi ngôn ngữ một lệnh, đặt thẳng chứ không đảo: gõ "en" rồi Enter hai
       // lần vẫn là tiếng Anh.
       ...LANG_COMMANDS.map(({ id, kw }): Command => ({
@@ -268,7 +285,7 @@ export function CommandPalette({
       },
     ]
     return list
-  }, [t, lang, pref, isAdmin, canManageLocations, viewedDate, navigate, setPref, setLang, setCenterOpen, onCreateShift, onClaimTemplate, onManageLocations, onChangePassword, signOut, startTour])
+  }, [t, lang, pref, custom, themePresets, isAdmin, canManageLocations, viewedDate, navigate, setPref, applyPreset, setLang, setCenterOpen, onCreateShift, onClaimTemplate, onManageLocations, onChangePassword, onCustomizeTheme, signOut, startTour])
 
   // ---- kết quả tính nhanh ---------------------------------------------------
   const calc = useMemo(() => quickCalc(query), [query])
@@ -453,7 +470,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label={t('palette.title')}
-        className="palette-panel relative mx-auto mt-[max(1rem,10vh)] flex max-h-[min(36rem,80dvh)] w-[calc(100%-2rem)] max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/10"
+        className="palette-panel glass-float relative mx-auto mt-[max(1rem,10vh)] flex max-h-[min(36rem,80dvh)] w-[calc(100%-2rem)] max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-900/10"
       >
         <div className="flex items-center gap-2 border-b border-slate-200 px-4">
           <Search className="h-5 w-5 shrink-0 text-slate-400" />
@@ -539,7 +556,7 @@ export function CommandPalette({
           )}
         </div>
 
-        <div className="hidden items-center gap-4 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500 sm:flex">
+        <div className="hidden items-center gap-4 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500 sm:flex glass-footer">
           <span>
             <kbd className="font-medium">↑↓</kbd> {t('palette.hintMove')}
           </span>

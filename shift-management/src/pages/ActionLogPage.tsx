@@ -113,7 +113,7 @@ function writeDetailMode(mode: DetailMode) {
 }
 
 const controlClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 const labelClass = 'block text-xs font-medium text-slate-600 mb-1'
 
 export function ActionLogPage() {
@@ -329,7 +329,7 @@ export function ActionLogPage() {
         <button
           type="button"
           onClick={reload}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
+          className="glass-btn ml-auto inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
         >
           <RotateCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           {t('log.refresh')}
@@ -347,7 +347,7 @@ export function ActionLogPage() {
         type="button"
         onClick={() => setFiltersOpen((v) => !v)}
         aria-expanded={filtersOpen}
-        className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white px-3 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:hidden"
+        className="flex min-h-11 w-full items-center gap-2 rounded-xl glass bg-white px-3 text-sm font-medium text-slate-700 shadow-sm ring-1 ring-slate-900/5 sm:hidden"
       >
         <SlidersHorizontal className="h-4 w-4 text-slate-400" />
         {t('nav.filters')}
@@ -364,7 +364,7 @@ export function ActionLogPage() {
       </button>
 
       <section
-        className={`rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5 ${
+        className={`rounded-xl glass bg-white p-3 shadow-sm ring-1 ring-slate-900/5 ${
           filtersOpen ? '' : 'hidden sm:block'
         }`}
       >
@@ -481,7 +481,7 @@ export function ActionLogPage() {
           trang có thể trống mà trang sau vẫn có: chỉ hiện màn hình trống khi
           chính máy chủ không trả gì, còn lại vẫn giữ nút chuyển trang. */}
       {pageRows.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl bg-white px-6 py-16 text-center shadow-sm ring-1 ring-slate-900/5">
+        <div className="flex flex-col items-center gap-2 rounded-xl glass bg-white px-6 py-16 text-center shadow-sm ring-1 ring-slate-900/5">
           <ScrollText className="h-7 w-7 text-slate-300" />
           <p className="text-sm font-medium text-slate-700">
             {hasFilters ? t('log.empty') : t('log.emptyFresh')}
@@ -492,7 +492,7 @@ export function ActionLogPage() {
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+          <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
             {rows.map((row) => (
               <LogRow
                 key={row.id}
@@ -518,7 +518,7 @@ export function ActionLogPage() {
                 {t('log.showing', { first, last, total })}
               </p>
             )}
-            <div className="ml-auto flex items-center rounded-md bg-white shadow-xs ring-1 ring-slate-200">
+            <div className="glass-btn ml-auto flex items-center rounded-md bg-white shadow-xs ring-1 ring-slate-200">
               <button
                 type="button"
                 onClick={() => setPageIndex(Math.max(0, pageIndex - 1))}

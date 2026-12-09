@@ -71,7 +71,8 @@ export function StaffMultiSelect({
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`${className} flex items-center gap-2 text-left`}
+        // glass-field: ở chế độ kính ô ăn nền trong mờ thay cho nền trắng đặc.
+        className={`glass-field ${className} flex items-center gap-2 text-left`}
       >
         {/* Cùng màu chữ và mũi tên với các ô Select bên cạnh: "Tất cả
             nhân viên" là một giá trị thật, không phải chữ gợi ý mờ. */}
@@ -87,7 +88,7 @@ export function StaffMultiSelect({
         <div
           role="dialog"
           aria-label={t('log.staff')}
-          className="absolute right-0 left-0 z-30 mt-1 min-w-56 rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10"
+          className="glass-float absolute right-0 left-0 z-30 mt-1 min-w-56 rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10"
         >
           <p className="px-2 pt-1 pb-1.5 text-xs text-slate-500">
             {t('log.staffAndHint')}

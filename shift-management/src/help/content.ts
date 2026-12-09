@@ -99,7 +99,7 @@ const vi: HelpSection[] = [
       {
         type: 'list',
         items: [
-          'Máy tính: các trang ở thanh trên; **nút lưới** góc phải có thông báo, giao diện, đổi mật khẩu, đăng xuất.',
+          'Máy tính: các trang ở thanh trên; **nút lưới** góc phải có thông báo, giao diện (kể cả gradient tự chọn), đổi mật khẩu, đăng xuất.',
           'Điện thoại: trang chính ở **thanh dưới**; còn lại bấm **avatar**.',
         ],
       },
@@ -298,6 +298,27 @@ const vi: HelpSection[] = [
     ],
   },
   {
+    id: 'theme',
+    title: 'Giao diện',
+    summary: 'Chế độ sáng, tối, OLED và nền gradient tuỳ chỉnh.',
+    tour: 'menu',
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Đổi nhanh**: dòng **Giao diện** trong nút lưới (điện thoại: avatar) đổi lần lượt Hệ thống → Sáng → Tối → Tối OLED.',
+          '**Giao diện tuỳ chỉnh…** (ngay dưới, hoặc gõ `gradient` trong Ctrl + K) mở ngăn bên phải; trang được đẩy sang bên chứ không bị đè (điện thoại: tấm trượt từ đáy). Mọi thay đổi trong ngăn được **xem trước trên toàn ứng dụng**.',
+          '**Mẫu có sẵn**: 5 mẫu. Bấm để xem thử, không chiếm chỗ lưu. **Áp dụng** lưu một bản vào tài khoản (1 chỗ) và dùng ngay.',
+          '**Đã lưu**: mỗi tài khoản lưu tối đa **5 giao diện**. Khi đủ 5, cần **xoá** một giao diện trước khi áp dụng hoặc tạo mới. Thao tác: **Dùng**, **Sửa**, **Xoá** (bấm hai lần để xác nhận).',
+          '**Tạo / sửa**: tên, nền Sáng hoặc Tối, 1–5 màu (bảng chọn hoặc mã `#rrggbb`; **Surprise Me!** thay cả bộ màu và góc bằng một bộ ngẫu nhiên), **Góc** và **Độ đậm** của gradient, tuỳ chọn gradient trên nút chính. **Lưu** sẽ áp dụng ngay trên thiết bị này.',
+          '**Liquid Glass** (ô tích trong form, mặc định tắt): header, thẻ, hộp thoại và menu trở nên trong suốt, làm mờ nội dung phía sau; nút bo tròn dạng viên thuốc; trên điện thoại, thanh điều hướng dưới tách khỏi mép màn hình. Độ tương phản của chữ vẫn được đảm bảo. Có thể chậm trên máy cấu hình thấp; nếu bị giật, hãy tắt tuỳ chọn này. Giao diện bật kính hiển thị nhãn **Liquid Glass**. Tuỳ chọn chỉ xuất hiện sau khi máy chủ đã chạy migration `018`.',
+          'Giao diện đã lưu **thuộc về tài khoản** (mọi thiết bị đều thấy); giao diện **đang dùng được lưu theo từng thiết bị**, ví dụ điện thoại dùng Tối OLED, máy tính dùng gradient.',
+          'Độ tương phản chữ: màu được chọn chỉ quyết định sắc độ; độ sáng của nền và chữ vẫn theo chế độ Sáng / Tối.',
+        ],
+      },
+    ],
+  },
+  {
     id: 'app',
     title: 'Cài ứng dụng và mất mạng',
     summary: 'Mở như app, xem lịch khi offline.',
@@ -423,7 +444,7 @@ const en: HelpSection[] = [
       {
         type: 'list',
         items: [
-          'Computer: pages are in the top bar; the **grid button** on the right has notifications, theme, change password, sign out.',
+          'Computer: pages are in the top bar; the **grid button** on the right has notifications, theme (including custom gradients), change password, sign out.',
           'Phone: main pages are in the **bottom bar**; the rest is behind your **avatar**.',
         ],
       },
@@ -617,6 +638,27 @@ const en: HelpSection[] = [
           '**Change password**: grid button (phone: avatar) → Change password.',
           '**Sign out**: press **twice**.',
           'Forgot your password: ask an admin to reset it.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'theme',
+    title: 'Theme',
+    summary: 'Light, dark and OLED modes, plus custom gradient backgrounds.',
+    tour: 'menu',
+    blocks: [
+      {
+        type: 'list',
+        items: [
+          '**Quick switch**: the **Theme** row in the grid button (phone: avatar) cycles System → Light → Dark → OLED dark.',
+          '**Customize theme…** (right below it, or type `gradient` in Ctrl + K) opens a panel on the right that pushes the page aside instead of covering it (phone: a sheet from the bottom). Every change in the panel is **previewed across the whole app**.',
+          '**Templates**: 5 built in. Press one to preview it; previewing does not use a slot. **Apply** saves a copy to your account (1 slot) and activates it.',
+          '**Saved themes**: each account keeps up to **5 themes**. At 5, **delete** one before applying or creating another. Actions: **Use**, **Edit**, **Delete** (press twice to confirm).',
+          '**Create / edit**: name, Light or Dark base, 1–5 colours (picker or a `#rrggbb` code; **Surprise Me!** replaces the colours and angle with a random set), gradient **Angle** and **Intensity**, and an option to apply the gradient to primary buttons. **Save** applies the theme on this device.',
+          '**Liquid Glass** (a checkbox in the form, off by default): the header, cards, dialogs and menus become translucent and blur the content behind them; buttons become capsules; on phones the bottom navigation bar detaches from the screen edges. Text contrast is preserved. May be slower on low-end devices; turn it off if the interface stutters. Themes with the effect show a **Liquid Glass** label. The option appears only after the server has run migration `018`.',
+          'Saved themes **belong to your account** (every device sees them); **the active theme is stored per device**, for example OLED dark on a phone and a gradient on a computer.',
+          'Text contrast: the colours you choose only set the hue; the lightness of backgrounds and text still follows Light / Dark.',
         ],
       },
     ],

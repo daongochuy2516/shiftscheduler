@@ -166,7 +166,7 @@ export function LocationPicker({
 }
 
 const inputClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 
 const lockedInputClass =
   'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-base sm:text-sm text-slate-500 outline-none cursor-not-allowed'
@@ -361,7 +361,7 @@ export function ShiftSimpleView({
   return (
     <div className="space-y-5">
       {/* ---- thông tin ca, chỉ xem ---- */}
-      <section className="rounded-lg bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
+      <section className="glass-inset rounded-lg bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
         <div className="flex items-center gap-2">
           <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${color.dot}`} />
           <h3 className="truncate font-medium text-slate-900">{shift.title}</h3>
@@ -399,7 +399,7 @@ export function ShiftSimpleView({
         </div>
 
         <div
-          className={`rounded-lg border bg-white p-3 ${
+          className={`glass-inset rounded-lg border bg-white p-3 ${
             mine && highlightAssignmentId === mine.id
               ? 'border-indigo-400 ring-2 ring-indigo-500/20'
               : 'border-slate-200'
@@ -444,7 +444,7 @@ export function ShiftSimpleView({
                 onClick={() =>
                   setTimes({ start_time: shiftStart, end_time: shiftEnd })
                 }
-                className="min-h-11 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 sm:min-h-0 sm:py-1.5"
+                className="glass-btn min-h-11 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 sm:min-h-0 sm:py-1.5"
               >
                 {t('shiftSimple.wholeShift')}
               </button>
@@ -513,7 +513,7 @@ export function ShiftSimpleView({
                     type="button"
                     onClick={() => onJoin(draft)}
                     disabled={!user || rangeError || saving || !!joinLocationError}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-indigo-600 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:w-auto sm:py-2"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md btn-gradient bg-indigo-600 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:w-auto sm:py-2"
                   >
                     <Plus className="h-4 w-4" />
                     {saving ? t('shiftSimple.joining') : t('shiftSimple.join')}
@@ -539,7 +539,7 @@ export function ShiftSimpleView({
                     type="button"
                     onClick={() => setConfirmingLeave(false)}
                     disabled={saving}
-                    className="min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
+                    className="glass-btn min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
                   >
                     {t('common.cancel')}
                   </button>
@@ -547,7 +547,7 @@ export function ShiftSimpleView({
                     type="button"
                     onClick={() => onLeave(mine.key)}
                     disabled={saving}
-                    className="min-h-11 rounded-md bg-rose-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-rose-500 disabled:opacity-60 sm:min-h-0 sm:py-1.5"
+                    className="glass-btn-solid min-h-11 rounded-md bg-rose-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-rose-500 disabled:opacity-60 sm:min-h-0 sm:py-1.5"
                   >
                     {saving ? t('common.saving') : t('shiftSimple.leave')}
                   </button>
@@ -563,7 +563,7 @@ export function ShiftSimpleView({
                     type="button"
                     onClick={() => setConfirmingEarly(false)}
                     disabled={saving}
-                    className="min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
+                    className="glass-btn min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
                   >
                     {t('common.cancel')}
                   </button>
@@ -571,7 +571,7 @@ export function ShiftSimpleView({
                     type="button"
                     onClick={() => onCheckIn(saved.id)}
                     disabled={saving}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-500 disabled:opacity-60 sm:min-h-0 sm:py-1.5"
+                    className="glass-btn-solid inline-flex min-h-11 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-500 disabled:opacity-60 sm:min-h-0 sm:py-1.5"
                   >
                     <Check className="h-4 w-4" />
                     {saving ? t('common.saving') : t('shiftSimple.checkIn')}
@@ -590,7 +590,7 @@ export function ShiftSimpleView({
                         else setConfirmingEarly(true)
                       }}
                       disabled={draftDirty || saving}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:w-auto sm:py-2"
+                      className="glass-btn-solid inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-4 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0 sm:w-auto sm:py-2"
                     >
                       <Check className="h-4 w-4" />
                       {t('shiftSimple.checkIn')}
@@ -657,7 +657,7 @@ export function ShiftSimpleView({
         {others.length === 0 ? (
           <p className="text-sm text-slate-500">{t('shiftSimple.noOthers')}</p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
+          <ul className="glass-inset divide-y divide-slate-100 rounded-lg ring-1 ring-slate-200">
             {others.map((row) => {
               const profile = profilesById.get(row.user_id)
               return (

@@ -383,10 +383,10 @@ export function WeekCalendar<T extends WeekCalendarItem>({
   return (
     // `overflow-clip` (không phải `hidden`) để bo góc mà tiêu đề ngày vẫn
     // dính được theo khung cuộn của trang (#app-scroll).
-    <div className="overflow-clip rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+    <div className="overflow-clip rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
       {/* ---- tiêu đề ngày ---- */}
       <div
-        className="sticky top-0 z-30 grid border-b border-slate-200 bg-white"
+        className="glass-sticky sticky top-0 z-30 grid border-b border-slate-200 bg-white"
         style={{ gridTemplateColumns: gridTemplate }}
       >
         <div />
@@ -445,7 +445,7 @@ export function WeekCalendar<T extends WeekCalendarItem>({
       </div>
 
       {!hasItems && emptyMessage && (
-        <div className="flex items-center justify-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm text-slate-500">
+        <div className="glass-band flex items-center justify-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm text-slate-500">
           <CalendarOff className="h-4 w-4 shrink-0 text-slate-400" />
           <span>{emptyMessage}</span>
         </div>

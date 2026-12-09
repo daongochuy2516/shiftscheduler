@@ -209,7 +209,7 @@ export function TooltipLayer() {
       id={id}
       role="tooltip"
       style={{ left: 0, top: 0, visibility: 'hidden' }}
-      className="hover-tip pointer-events-none fixed z-[80] max-w-xs rounded-lg bg-white px-2.5 py-1.5 text-xs leading-snug font-medium text-slate-700 shadow-lg ring-1 ring-slate-900/10"
+      className="hover-tip glass-float pointer-events-none fixed z-[80] max-w-xs rounded-lg bg-white px-2.5 py-1.5 text-xs leading-snug font-medium text-slate-700 shadow-lg ring-1 ring-slate-900/10"
     >
       <TipText text={tip.text} />
     </div>,

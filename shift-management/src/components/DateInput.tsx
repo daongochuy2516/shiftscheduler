@@ -149,7 +149,9 @@ export function DateInput({
     <>
       <div
         ref={boxRef}
-        className={`${className} flex items-center gap-1.5 has-[input:focus]:border-indigo-500 has-[input:focus]:ring-2 has-[input:focus]:ring-indigo-500/20`}
+        // glass-field: ở chế độ kính ô ăn nền trong mờ thay cho nền trắng đặc.
+        // Ô bị khoá thì giữ nền xám để vẫn nhận ra là không sửa được.
+        className={`${className} ${disabled ? '' : 'glass-field'} flex items-center gap-1.5 has-[input:focus]:border-indigo-500 has-[input:focus]:ring-2 has-[input:focus]:ring-indigo-500/20`}
       >
         <input
           ref={inputRef}
@@ -282,7 +284,7 @@ function DatePanel({
         }
       }}
       style={{ left: pos.left, top: pos.top, bottom: pos.bottom }}
-      className={`select-panel fixed z-[65] rounded-xl bg-white p-2 shadow-lg ring-1 ring-slate-900/10 ${
+      className={`select-panel glass-float fixed z-[65] rounded-xl bg-white p-2 shadow-lg ring-1 ring-slate-900/10 ${
         pos.up ? 'is-up' : ''
       }`}
     >

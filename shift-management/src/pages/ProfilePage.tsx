@@ -52,7 +52,7 @@ export function ProfilePage() {
         </div>
       )}
 
-      <section className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+      <section className="overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
         <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-4">
           <span className={left ? 'opacity-60' : ''}>
             <Avatar name={user.display_name} seed={user.id} />

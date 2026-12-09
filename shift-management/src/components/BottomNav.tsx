@@ -28,8 +28,7 @@ export function BottomNav({ pendingCount }: { pendingCount: number }) {
   return (
     <nav
       data-tour="bottom-nav"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      className="glass glass-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
       <ul className="flex">
         {DESTINATIONS.map(({ to, label, icon: Icon, end }) => (
@@ -41,7 +40,7 @@ export function BottomNav({ pendingCount }: { pendingCount: number }) {
               className={({ isActive }) =>
                 // min-h-14 giữ vùng chạm trên 44px kể cả khi nhãn xuống dòng.
                 `relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition ${
-                  isActive ? 'text-indigo-600' : 'text-slate-500'
+                  isActive ? 'glass-tab-active text-indigo-600' : 'text-slate-500'
                 }`
               }
             >
@@ -52,7 +51,7 @@ export function BottomNav({ pendingCount }: { pendingCount: number }) {
                       nhận ra. */}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-x-3 top-0 h-0.5 rounded-full transition ${
+                    className={`glass-tab-line absolute inset-x-3 top-0 h-0.5 rounded-full transition ${
                       isActive ? 'bg-indigo-600' : 'bg-transparent'
                     }`}
                   />

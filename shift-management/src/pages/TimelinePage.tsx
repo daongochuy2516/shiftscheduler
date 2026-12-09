@@ -284,7 +284,7 @@ export function TimelinePage() {
       <div className="flex flex-wrap items-center gap-3">
         <div
           data-tour="date-nav"
-          className="flex items-center rounded-md bg-white shadow-xs ring-1 ring-slate-200"
+          className="glass-btn flex items-center rounded-md bg-white shadow-xs ring-1 ring-slate-200"
         >
           <button
             type="button"
@@ -335,7 +335,7 @@ export function TimelinePage() {
         <div className="order-3 ml-auto flex w-full items-center gap-2 sm:order-none sm:w-auto">
           <div
             data-tour="view-switch"
-            className="flex flex-1 rounded-md bg-white p-0.5 shadow-xs ring-1 ring-slate-200 sm:flex-none"
+            className="glass-btn flex flex-1 rounded-md bg-white p-0.5 shadow-xs ring-1 ring-slate-200 sm:flex-none"
           >
             {VIEWS.map((v) => (
               <button
@@ -344,7 +344,7 @@ export function TimelinePage() {
                 onClick={() => navigate(date, v.id)}
                 className={`min-h-10 flex-1 rounded px-2.5 text-sm font-medium transition sm:min-h-0 sm:flex-none sm:py-1 ${
                   view === v.id
-                    ? 'bg-indigo-50 text-indigo-700'
+                    ? 'glass-seg-active bg-indigo-50 text-indigo-700'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -359,7 +359,7 @@ export function TimelinePage() {
               type="button"
               onClick={() => setFiltersOpen(true)}
               aria-label={t('nav.filters')}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-slate-600 shadow-xs ring-1 ring-slate-200 sm:hidden"
+              className="glass-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-white text-slate-600 shadow-xs ring-1 ring-slate-200 sm:hidden"
             >
               <SlidersHorizontal className="h-4 w-4" />
             </button>
@@ -514,7 +514,7 @@ export function TimelinePage() {
                 key={shift.id}
                 type="button"
                 onClick={() => openEdit(shift)}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm shadow-xs ring-1 ring-slate-200 transition hover:ring-slate-300"
+                className="glass-btn inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm shadow-xs ring-1 ring-slate-200 transition hover:ring-slate-300"
               >
                 <span className={`h-2.5 w-2.5 rounded-full ${color.dot}`} />
                 <span className="font-medium text-slate-800">{shift.title}</span>

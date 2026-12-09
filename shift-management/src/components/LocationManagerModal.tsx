@@ -11,7 +11,7 @@ import { LocationChip } from './LocationChip'
 import { locationShortName } from '../lib/locations'
 
 const inputClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 const labelClass = 'block text-xs font-medium text-slate-600 mb-1'
 const iconButton =
   'flex h-11 w-11 items-center justify-center rounded-md text-slate-400 transition sm:h-auto sm:w-auto sm:p-1.5'
@@ -288,7 +288,7 @@ export function LocationManagerModal({
           <>
             <button
               type="button"
-              className={`${footerButton} text-slate-700 hover:bg-slate-200`}
+              className={`glass-btn ${footerButton} text-slate-700 hover:bg-slate-200`}
               onClick={() => onItemChange(null)}
               disabled={saving}
             >
@@ -296,7 +296,7 @@ export function LocationManagerModal({
             </button>
             <button
               type="button"
-              className={`${footerButton} bg-indigo-600 font-medium text-white shadow-xs hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60`}
+              className={`${footerButton} btn-gradient bg-indigo-600 font-medium text-white shadow-xs hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60`}
               onClick={handleSave}
               disabled={saveBlocked}
             >
@@ -308,7 +308,7 @@ export function LocationManagerModal({
             {locationsAvailable && (
               <button
                 type="button"
-                className={`${footerButton} mr-auto inline-flex items-center gap-1.5 border border-slate-300 bg-white px-2.5 text-slate-700 shadow-xs hover:bg-slate-50`}
+                className={`glass-btn ${footerButton} mr-auto inline-flex items-center gap-1.5 border border-slate-300 bg-white px-2.5 text-slate-700 shadow-xs hover:bg-slate-50`}
                 onClick={() => onItemChange('new')}
               >
                 <Plus className="h-4 w-4" />
@@ -317,7 +317,7 @@ export function LocationManagerModal({
             )}
             <button
               type="button"
-              className={`${footerButton} text-slate-700 hover:bg-slate-200`}
+              className={`glass-btn ${footerButton} text-slate-700 hover:bg-slate-200`}
               onClick={onClose}
             >
               {t('common.close')}
@@ -576,7 +576,7 @@ export function LocationManagerModal({
                         type="button"
                         onClick={() => void handleDelete(location)}
                         disabled={saving}
-                        className="min-h-11 rounded-md bg-rose-600 px-2 py-1 text-sm font-medium text-white transition hover:bg-rose-500 disabled:opacity-60 sm:min-h-0"
+                        className="glass-btn-solid min-h-11 rounded-md bg-rose-600 px-2 py-1 text-sm font-medium text-white transition hover:bg-rose-500 disabled:opacity-60 sm:min-h-0"
                       >
                         {saving ? t('common.deleting') : t('common.delete')}
                       </button>

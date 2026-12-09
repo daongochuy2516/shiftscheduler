@@ -336,7 +336,7 @@ export function ClaimTemplateModal({
           </span>
           <button
             type="button"
-            className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+            className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
             onClick={onClose}
             disabled={saving}
           >
@@ -345,7 +345,7 @@ export function ClaimTemplateModal({
           <button
             type="button"
             data-tour="claim-submit"
-            className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={handleClaim}
             disabled={saving || effectiveSelected.length === 0 || noLocations}
           >

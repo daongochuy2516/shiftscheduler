@@ -132,10 +132,10 @@ export function NotificationCenter({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label={t('notif.title')}
-        className="drawer-panel absolute inset-y-0 right-0 flex w-full flex-col bg-slate-50 shadow-2xl ring-1 ring-slate-900/10 sm:w-[24rem]"
+        className="drawer-panel glass-float absolute inset-y-0 right-0 flex w-full flex-col bg-slate-50 shadow-2xl ring-1 ring-slate-900/10 sm:w-[24rem]"
       >
         <header
-          className="flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3"
+          className="flex items-start justify-between gap-3 border-b border-slate-200 glass-band bg-white px-4 py-3"
           style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
         >
           <div className="min-w-0">
@@ -160,7 +160,7 @@ export function NotificationCenter({ onClose }: { onClose: () => void }) {
           </button>
         </header>
 
-        <div className="flex items-center gap-1 border-b border-slate-200 bg-white px-2 py-1">
+        <div className="flex items-center gap-1 border-b border-slate-200 glass-band bg-white px-2 py-1">
           {READ_STATE && (
             <button
               type="button"
@@ -307,7 +307,7 @@ export function NotificationCenter({ onClose }: { onClose: () => void }) {
 
         {READ_STATE && (
           <footer
-            className="border-t border-slate-200 bg-white px-4 py-2 text-center text-xs text-slate-400"
+            className="border-t border-slate-200 glass-band bg-white px-4 py-2 text-center text-xs text-slate-400"
             style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
           >
             {t('notif.localOnly')}

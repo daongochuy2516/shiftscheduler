@@ -137,6 +137,15 @@ export async function writeCached(key: string, data: unknown): Promise<void> {
 }
 
 /**
+ * Bỏ một mục (thao tác ghi vừa làm nó lỗi thời). Lần đọc ngay sau đó vì thế
+ * không có bản cũ để trả khi mạng chậm / hỏng: chờ mạng hoặc ném lỗi, thay vì
+ * lặng lẽ trả lại dữ liệu trước lần ghi.
+ */
+export function forgetCached(key: string): Promise<void> {
+  return withStore<void>('readwrite', (store) => store.delete(key), undefined)
+}
+
+/**
  * Xoá mục quá hạn, và bỏ các mục cũ nhất cho tới khi còn `MAX_ENTRIES`.
  * Đi theo index `savedAt` từ cũ tới mới, nên một lượt cursor làm được cả hai.
  */
