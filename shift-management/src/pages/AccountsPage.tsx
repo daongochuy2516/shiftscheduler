@@ -18,7 +18,7 @@ import { RoleBadge } from '../components/RoleBadge'
 import { LoadError } from '../components/LoadError'
 
 const inputClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500'
 
 /**
  * Trang Tài khoản — chỉ admin. Sửa tên hiển thị, việc hiện / ẩn một người
@@ -42,7 +42,7 @@ export function AccountsPage() {
   if (loading) return <PageSkeleton />
   if (forbidden) {
     return (
-      <div className="mx-auto max-w-3xl rounded-xl bg-white px-4 py-10 text-center shadow-sm ring-1 ring-slate-900/5">
+      <div className="mx-auto max-w-3xl rounded-xl glass bg-white px-4 py-10 text-center shadow-sm ring-1 ring-slate-900/5">
         <ShieldAlert className="mx-auto h-8 w-8 text-slate-400" />
         <p className="mt-3 font-medium text-slate-900">
           {t('accounts.forbidden')}
@@ -137,7 +137,7 @@ export function AccountsPage() {
         <p className="-mt-2 text-xs text-slate-400">{t('accounts.leftOnHint')}</p>
       )}
 
-      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
         {accounts.map((profile) => (
           <AccountRow
             // key theo cả tên: lưu xong thì bản nháp lấy lại giá trị mới.

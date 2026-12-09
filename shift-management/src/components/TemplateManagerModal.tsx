@@ -17,7 +17,7 @@ import { Modal } from './Modal'
 import { Checkbox } from './Checkbox'
 
 const inputClass =
-  'w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
+  'glass-field w-full min-h-11 sm:min-h-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
 const labelClass = 'block text-xs font-medium text-slate-600 mb-1'
 
 interface Draft extends TemplateInput {
@@ -206,7 +206,7 @@ export function TemplateManagerModal({
           <>
             <button
               type="button"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+              className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
               onClick={() => onItemChange(null)}
               disabled={saving}
             >
@@ -214,7 +214,7 @@ export function TemplateManagerModal({
             </button>
             <button
               type="button"
-              className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
               onClick={handleSave}
               disabled={saveBlocked}
             >
@@ -225,7 +225,7 @@ export function TemplateManagerModal({
           <>
             <button
               type="button"
-              className="mr-auto inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
+              className="glass-btn mr-auto inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50"
               onClick={() => onItemChange('new')}
             >
               <Plus className="h-4 w-4" />
@@ -233,7 +233,7 @@ export function TemplateManagerModal({
             </button>
             <button
               type="button"
-              className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+              className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
               onClick={onClose}
             >
               {t('common.close')}
@@ -478,7 +478,7 @@ export function TemplateManagerModal({
                       type="button"
                       onClick={() => handleDelete(template.id)}
                       disabled={saving}
-                      className="rounded-md bg-rose-600 px-2 py-1 text-sm font-medium text-white transition hover:bg-rose-500 disabled:opacity-60"
+                      className="glass-btn-solid rounded-md bg-rose-600 px-2 py-1 text-sm font-medium text-white transition hover:bg-rose-500 disabled:opacity-60"
                     >
                       {saving ? t('common.deleting') : t('common.delete')}
                     </button>

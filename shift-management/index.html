@@ -20,23 +20,54 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Team Board" />
   <title>Thinkmay Team Board</title>
-  <!-- Applies the saved theme before first paint so dark / OLED dark don't
-       flash white. Mirrors src/theme/ThemeContext.tsx (storage key, colors,
-       device detection) — change one, change both. -->
+  <!-- Applies the saved theme before first paint so dark / OLED dark / a
+       gradient theme don't flash white. Mirrors src/theme/ThemeContext.tsx
+       (storage keys 'scheduler.theme' + 'scheduler.themeCustom' and its JSON
+       format, colors, data-gradient / data-gradient-buttons / data-glass
+       attributes, device detection) — change one, change both. -->
   <script>
     (function () {
+      var root = document.documentElement
       var pref = null
+      var paint = null
       try {
         pref = localStorage.getItem('scheduler.theme')
+        if (pref === 'custom') {
+          // { v: 1, presetId, userId, name, updatedAt, look, paint } — paint is
+          // precomputed by ThemeContext so no colour math runs here.
+          var saved = JSON.parse(localStorage.getItem('scheduler.themeCustom'))
+          var p = saved && saved.v === 1 ? saved.paint : null
+          if (
+            p &&
+            (p.base === 'light' || p.base === 'dark') &&
+            p.vars && typeof p.vars === 'object' &&
+            /^#[0-9a-f]{6}$/.test(p.themeColor)
+          ) paint = p
+        }
       } catch (e) { }
+      // Missing / corrupt gradient theme: behave as 'system'.
+      if (pref === 'custom' && !paint) pref = null
       var oled = pref === 'oled'
-      var dark =
-        pref === 'dark' ||
-        oled ||
-        (pref !== 'light' &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches)
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-      if (oled) document.documentElement.dataset.oled = ''
+      var dark = paint
+        ? paint.base === 'dark'
+        : pref === 'dark' ||
+          oled ||
+          (pref !== 'light' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+      root.dataset.theme = dark ? 'dark' : 'light'
+      if (oled) root.dataset.oled = ''
+      if (paint) {
+        root.dataset.gradient = ''
+        if (paint.buttons) root.dataset.gradientButtons = ''
+        // Liquid glass (018). Older saved paints have no `glass` → off.
+        if (paint.glass === true) root.dataset.glass = ''
+        for (var name in paint.vars) {
+          var value = paint.vars[name]
+          if (name.indexOf('--') === 0 && typeof value === 'string') {
+            root.style.setProperty(name, value)
+          }
+        }
+      }
       // When following the device, or on a phone / tablet (Android, iOS,
       // iPadOS), the two theme-color tags above are already right — leave
       // them alone. Same colors and device detection as ThemeContext.tsx.
@@ -44,9 +75,12 @@
       var mobile =
         /Android|iPhone|iPad|iPod/.test(ua) ||
         (ua.indexOf('Macintosh') !== -1 && navigator.maxTouchPoints > 1)
-      if ((pref === 'light' || pref === 'dark' || oled) && !mobile) {
+      if ((pref === 'light' || pref === 'dark' || oled || paint) && !mobile) {
         document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-          m.setAttribute('content', oled ? '#000000' : dark ? '#1f1f1f' : '#ffffff')
+          m.setAttribute(
+            'content',
+            paint ? paint.themeColor : oled ? '#000000' : dark ? '#1f1f1f' : '#ffffff'
+          )
         })
       }
     })()

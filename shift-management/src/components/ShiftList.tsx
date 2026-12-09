@@ -154,7 +154,7 @@ export function ShiftList({
 
   if (groups.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-xl bg-white px-6 py-16 text-center shadow-sm ring-1 ring-slate-900/5">
+      <div className="flex flex-col items-center gap-2 rounded-xl glass bg-white px-6 py-16 text-center shadow-sm ring-1 ring-slate-900/5">
         <CalendarOff className="h-7 w-7 text-slate-300" />
         <p className="text-sm font-medium text-slate-700">{emptyTitle}</p>
         {emptyHint && <p className="text-sm text-slate-500">{emptyHint}</p>}
@@ -184,7 +184,7 @@ export function ShiftList({
                 <article
                   key={shift.id}
                   data-tour="shift-card"
-                  className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5"
+                  className="overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5"
                 >
                   <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3">
                     <span className={`h-2.5 w-2.5 rounded-full ${color.dot}`} />
@@ -203,7 +203,7 @@ export function ShiftList({
                     <button
                       type="button"
                       onClick={() => openEdit(shift)}
-                      className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 sm:min-h-0 sm:px-2.5 sm:py-1"
+                      className="glass-btn ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 sm:min-h-0 sm:px-2.5 sm:py-1"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                       {t('common.edit')}
@@ -211,7 +211,7 @@ export function ShiftList({
                   </header>
 
                   {shift.note && (
-                    <p className="flex items-start gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-sm text-slate-600 select-text">
+                    <p className="glass-band flex items-start gap-2 border-b border-slate-100 bg-slate-50/70 px-4 py-2 text-sm text-slate-600 select-text">
                       <NotebookPen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                       {shift.note}
                     </p>
@@ -355,7 +355,7 @@ export function ShiftList({
                                 }}
                                 disabled={busyId === assignment.id}
                                 data-tour="confirm"
-                                className="ml-auto inline-flex min-h-9 items-center gap-1 rounded-md bg-emerald-600 px-3 text-xs font-medium text-white shadow-xs transition hover:bg-emerald-500 disabled:opacity-60 sm:ml-0 sm:min-h-0 sm:px-2 sm:py-1"
+                                className="glass-btn-solid ml-auto inline-flex min-h-9 items-center gap-1 rounded-md bg-emerald-600 px-3 text-xs font-medium text-white shadow-xs transition hover:bg-emerald-500 disabled:opacity-60 sm:ml-0 sm:min-h-0 sm:px-2 sm:py-1"
                               >
                                 <Check className="h-3 w-3" />
                                 {busyId === assignment.id
@@ -389,7 +389,7 @@ export function ShiftList({
               <button
                 type="button"
                 onClick={() => setConfirmTarget(null)}
-                className="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
+                className="glass-btn rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200"
               >
                 {t('common.cancel')}
               </button>
@@ -399,7 +399,7 @@ export function ShiftList({
                   void confirm(confirmTarget.assignment, confirmTarget.shift)
                   setConfirmTarget(null)
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-500"
+                className="glass-btn-solid inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-emerald-500"
               >
                 <Check className="h-4 w-4" />
                 {t('list.confirm')}
@@ -412,7 +412,7 @@ export function ShiftList({
               ? t('list.confirmOther.body', { name: confirmTarget.name })
               : t('list.confirmEarly.body')}
           </p>
-          <div className="mt-3 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
+          <div className="glass-inset mt-3 flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2 ring-1 ring-slate-200">
             <Avatar
               name={confirmTarget.name}
               seed={confirmTarget.assignment.user_id}

@@ -23,7 +23,7 @@ export function UpdatePrompt() {
     <div
       role="alertdialog"
       aria-labelledby="update-prompt-title"
-      className="fixed inset-x-4 bottom-[calc(var(--bottom-nav-h)+var(--safe-b)+5.25rem)] z-50 rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-900/10 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96"
+      className="fixed inset-x-4 bottom-[calc(var(--bottom-nav-h)+var(--safe-b)+5.25rem)] z-50 rounded-2xl glass-float bg-white p-4 shadow-xl ring-1 ring-slate-900/10 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96"
     >
       <div className="flex gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
@@ -38,14 +38,14 @@ export function UpdatePrompt() {
             <button
               type="button"
               onClick={dismissUpdate}
-              className="min-h-11 rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:min-h-9"
+              className="glass-btn min-h-11 rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:min-h-9"
             >
               {t('pwa.later')}
             </button>
             <button
               type="button"
               onClick={applyUpdate}
-              className="min-h-11 rounded-lg bg-indigo-600 px-4 text-sm font-medium text-white transition hover:bg-indigo-700 sm:min-h-9"
+              className="min-h-11 rounded-lg btn-gradient bg-indigo-600 px-4 text-sm font-medium text-white transition hover:bg-indigo-700 sm:min-h-9"
             >
               {t('pwa.reload')}
             </button>

@@ -13,11 +13,25 @@ import type {
   ShiftTemplate,
   ShiftWithAssignments,
   TemplateInput,
+  ThemePreset,
+  ThemePresetInput,
   UUID,
 } from '../types'
 
 /** Máy chủ từ chối vì người gọi không có quyền (không phải lỗi mạng). */
 export class ForbiddenError extends Error {}
+
+/** Kết quả `listThemePresets`. */
+export interface ThemePresetList {
+  presets: ThemePreset[]
+  /**
+   * Cột `glass` (018) đã có chưa. Chưa thì mọi `presets[i].glass` là `false`,
+   * cột không được gửi khi ghi, và trình chỉnh ẩn ô "Liquid Glass". Biết
+   * được cả khi danh sách rỗng (bản Supabase hỏi thẳng cột đó), nên không suy
+   * ra từ các dòng.
+   */
+  glass: boolean
+}
 
 /**
  * The whole data surface the UI depends on. The mock backend and the Supabase
@@ -147,6 +161,24 @@ export interface SchedulerBackend {
    * `bypassuirestrict`. `null` khi migration 011 chưa chạy.
    */
   listAccounts(): Promise<Account[] | null>
+
+  // ---- giao diện gradient (017) ----
+
+  /**
+   * Giao diện đã lưu của **người đang đăng nhập** (RLS chỉ trả của mình), cũ
+   * trước mới sau, kèm cờ `glass` (018 đã chạy chưa). `null` khi migration
+   * 017 chưa chạy — giao diện ẩn phần "Đã lưu" và nút Áp dụng / Lưu, bốn
+   * chế độ có sẵn vẫn dùng được.
+   */
+  listThemePresets(): Promise<ThemePresetList | null>
+
+  /**
+   * Lưu một giao diện mới cho người đang đăng nhập, trả về bản đã lưu (để
+   * dùng ngay). Đã đủ `MAX_THEME_PRESETS` thì database từ chối.
+   */
+  createThemePreset(input: ThemePresetInput): Promise<ThemePreset>
+  updateThemePreset(id: UUID, input: ThemePresetInput): Promise<void>
+  deleteThemePreset(id: UUID): Promise<void>
 
   /**
    * Calls `onChange` whenever shifts or assignments change elsewhere.

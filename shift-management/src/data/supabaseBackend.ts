@@ -17,12 +17,18 @@ import type {
   ShiftTemplate,
   ShiftWithAssignments,
   TemplateInput,
+  ThemePreset,
+  ThemePresetInput,
   UUID,
 } from '../types'
 import { CLAIM_NEEDS_LOCATION_MESSAGE } from '../lib/attendance'
 import { getSupabase } from '../lib/supabaseClient'
 import { normalizeTime } from '../lib/time'
-import { ForbiddenError, type SchedulerBackend } from './backend'
+import {
+  ForbiddenError,
+  type SchedulerBackend,
+  type ThemePresetList,
+} from './backend'
 
 /** Postgres `time` comes back as "HH:mm:ss"; the UI works in "HH:mm". */
 function normalizeAssignment(row: ShiftAssignment): ShiftAssignment {
@@ -117,6 +123,83 @@ export function isMissingFunction(error: PostgrestError): boolean {
     error.code === '42883' ||
     /could not find the function/i.test(error.message)
   )
+}
+
+/**
+ * Cột của `theme_presets` (017). Liệt kê thay vì `*`: bảng thêm cột sau này
+ * thì không tự lọt vào dữ liệu trả về.
+ */
+const THEME_PRESET_COLUMNS =
+  'id, user_id, name, base, colors, angle, intensity, buttons, created_at, updated_at'
+
+/** Thêm cột `glass` (018) — chỉ dùng khi chưa biết chắc cột đó thiếu. */
+const THEME_PRESET_GLASS_COLUMNS = `${THEME_PRESET_COLUMNS}, glass`
+
+/**
+ * Cột `glass` (018) có chưa: `null` = chưa hỏi lần nào. Chỉ hỏi (gửi kèm cột
+ * `glass`) khi còn `null` — biết là thiếu rồi thì mọi lần đọc / ghi sau đi
+ * thẳng không có cột đó, khỏi một yêu cầu HTTP 400 chắc chắn hỏng mỗi lần tải
+ * danh sách (tải lại sau mỗi lần ghi, mỗi lần có mạng lại). Chạy 018 giữa
+ * phiên thì tải lại trang mới thấy ô Liquid Glass.
+ */
+let themeGlassInstalled: boolean | null = null
+
+/** Sửa một giao diện không còn (xoá ở máy khác). mockBackend lặp lại câu này. */
+const THEME_PRESET_GONE_MESSAGE =
+  'Không tìm thấy giao diện này — có thể đã bị xoá ở máy khác.'
+
+/**
+ * Đúng các cột client được gửi. Chép từng trường thay vì gửi nguyên `input`:
+ * giao diện có thể đưa cả một `ThemePreset` (có id, user_id, mốc thời gian)
+ * vào — PostgREST sẽ ghi cả những cột đó. Chủ sở hữu và mốc thời gian là
+ * việc của trigger. `glass` chỉ gửi khi cột đó có (018), không thì cả lần ghi
+ * hỏng (PGRST204).
+ */
+function themePresetRow(input: ThemePresetInput, glass: boolean) {
+  return {
+    name: input.name.trim(),
+    base: input.base,
+    colors: input.colors,
+    angle: input.angle,
+    intensity: input.intensity,
+    buttons: input.buttons,
+    // `=== true`: giao diện lưu trên máy từ trước 018 không có trường này.
+    ...(glass ? { glass: input.glass === true } : {}),
+  }
+}
+
+/** Dòng đọc về (có hay không có cột `glass`) thành `ThemePreset` đủ trường. */
+function toThemePreset(row: Record<string, unknown>): ThemePreset {
+  return { ...(row as unknown as ThemePreset), glass: row.glass === true }
+}
+
+/**
+ * Lỗi vì cột `glass` chưa có (018 chưa chạy): PGRST204 khi gửi cột đó lên,
+ * 42703 khi `select` nó.
+ */
+function isMissingGlass(error: PostgrestError): boolean {
+  return (
+    (error.code === 'PGRST204' || error.code === '42703') &&
+    /\bglass\b/.test(error.message)
+  )
+}
+
+/**
+ * Chạy một truy vấn `theme_presets` có cột `glass`; PostgREST báo chưa có cột
+ * đó thì chạy lại không có nó và nhớ lại (`themeGlassInstalled`). Đã biết là
+ * thiếu thì chạy thẳng không có cột — chỉ lần đầu của phiên tốn thêm một lượt.
+ */
+async function withoutMissingGlass<R extends { error: PostgrestError | null }>(
+  run: (glass: boolean) => PromiseLike<R>,
+): Promise<R> {
+  if (themeGlassInstalled === false) return run(false)
+  const first = await run(true)
+  if (first.error && isMissingGlass(first.error)) {
+    themeGlassInstalled = false
+    return run(false)
+  }
+  if (!first.error) themeGlassInstalled = true
+  return first
 }
 
 /**
@@ -481,6 +564,70 @@ export const supabaseBackend: SchedulerBackend = {
     // Trigger của 012 từ chối khi còn lượt nào dùng nơi này.
     const { error } = await getSupabase().from('locations').delete().eq('id', id)
     if (error) fail('Không xoá được nơi trực', error)
+  },
+
+  // ---- giao diện gradient (017) ----
+
+  async listThemePresets(): Promise<ThemePresetList | null> {
+    // RLS chỉ trả dòng của người đang đăng nhập, không cần lọc user_id.
+    // Liệt kê cột kèm `glass` rồi lùi lại khi thiếu, thay vì `*`: danh sách
+    // rỗng thì `*` không cho biết 018 đã chạy chưa.
+    const { data, error } = await withoutMissingGlass(
+      (glass) =>
+        getSupabase()
+          .from('theme_presets')
+          .select(glass ? THEME_PRESET_GLASS_COLUMNS : THEME_PRESET_COLUMNS)
+          .order('created_at')
+          .order('id'),
+    )
+    if (error) {
+      // Chưa chạy 017: giao diện chỉ còn bốn chế độ có sẵn và xem mẫu.
+      if (isMissingTable(error)) return null
+      fail('Không tải được giao diện đã lưu', error)
+    }
+    return {
+      presets: ((data ?? []) as unknown as Record<string, unknown>[]).map(
+        toThemePreset,
+      ),
+      glass: themeGlassInstalled === true,
+    }
+  },
+
+  async createThemePreset(input: ThemePresetInput): Promise<ThemePreset> {
+    // Trả lại dòng đã lưu: giao diện cần id + updated_at để dùng ngay.
+    const { data, error } = await withoutMissingGlass((glass) =>
+      getSupabase()
+        .from('theme_presets')
+        .insert(themePresetRow(input, glass))
+        .select(glass ? THEME_PRESET_GLASS_COLUMNS : THEME_PRESET_COLUMNS)
+        .single(),
+    )
+    if (error) fail('Không lưu được giao diện', error)
+    return toThemePreset(data as unknown as Record<string, unknown>)
+  },
+
+  async updateThemePreset(id: UUID, input: ThemePresetInput) {
+    // `select` để biết có dòng nào thật sự được sửa: dòng đã bị xoá (ở máy
+    // khác) hay không phải của mình thì Supabase không báo lỗi, chỉ 0 dòng.
+    const { data, error } = await withoutMissingGlass((glass) =>
+      getSupabase()
+        .from('theme_presets')
+        .update(themePresetRow(input, glass))
+        .eq('id', id)
+        .select('id'),
+    )
+    if (error) fail('Không sửa được giao diện', error)
+    if (!data || data.length === 0) throw new Error(THEME_PRESET_GONE_MESSAGE)
+  },
+
+  async deleteThemePreset(id: UUID) {
+    // Không còn dòng nào (đã xoá ở máy khác) cũng là kết quả người dùng
+    // muốn, nên không báo lỗi.
+    const { error } = await getSupabase()
+      .from('theme_presets')
+      .delete()
+      .eq('id', id)
+    if (error) fail('Không xoá được giao diện', error)
   },
 
   async claimTemplate(

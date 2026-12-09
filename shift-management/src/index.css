@@ -91,10 +91,30 @@ body,
 }
 
 /* Chiều cao thanh điều hướng dưới, cộng vùng an toàn của máy (thanh gạt về
-   home trên iPhone). Dùng để chừa chỗ cho nội dung và đặt nút nổi. */
+   home trên iPhone). Dùng để chừa chỗ cho nội dung và đặt nút nổi. Hiệu ứng
+   kính định nghĩa lại cả hai cho thanh nổi trên mobile (khối kính bên dưới). */
 :root {
   --bottom-nav-h: 3.5rem;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  /* Bề rộng ngăn bên phải (ThemeDrawer). Từ 640px, lúc ngăn mở, `.app-root` chừa
+     đúng chỗ này để trang bị đẩy sang bên thay vì bị đè. */
+  --side-panel-w: 24rem;
+}
+
+@media (min-width: 640px) {
+  [data-side-panel] .app-root {
+    padding-right: var(--side-panel-w);
+  }
+  /* Hộp thoại mở khi ngăn đang mở nằm giữa phần trang còn lại, không bị ngăn
+     che một nửa. Lớp mờ nền (fixed riêng) vẫn phủ cả màn hình — vô hại. */
+  [data-side-panel] .modal-root {
+    right: var(--side-panel-w);
+  }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .app-root {
+    transition: padding-right 280ms var(--ease-app);
+  }
 }
 
 /* Chừa hai bên cho máy có màn hình bo hoặc tai thỏ khi xoay ngang. */
@@ -309,8 +329,719 @@ body {
   background-color: #000000;
 }
 
+/*
+ * Giao diện gradient (`data-gradient`, ThemeContext + lib/themeGradient.ts).
+ * Biến màu (`--color-indigo-*`, `--color-white`, slate-50…300, `--app-bg`,
+ * `--app-gradient`, `--accent-gradient`) được đặt thẳng lên style của <html>
+ * nên thắng cả @theme lẫn khối `[data-theme='dark']`; ở đây chỉ vẽ nền.
+ * `[data-theme]` trong selector để đủ mạnh thắng `[data-theme='dark'] body`.
+ *
+ * Dải màu nằm ở một lớp `position: fixed` sau nội dung thay vì
+ * `background-attachment: fixed` (iOS bỏ qua, nền cuộn theo và lộ mép).
+ * `z-index: -1` vẫn nằm trên canvas vì nền của body được đẩy lên canvas.
+ * Chỉ nền trang mang gradient: thẻ, header, hộp thoại vẫn là mặt phẳng đặc,
+ * hơi ngả màu — đọc chữ trước, trang trí sau. Không chuyển động, không
+ * phát sáng.
+ */
+[data-theme][data-gradient] body {
+  background-color: var(--app-bg);
+}
+[data-theme][data-gradient] body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* lvh: phủ cả phần thanh địa chỉ co lại trên mobile, không hở đáy. */
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--app-bg);
+  background-image: var(--app-gradient);
+}
+
+/* `--color-white` thành màu bề mặt hơi ngả màu cả ở nền sáng; chữ trắng trên
+   nút / badge thì vẫn phải trắng thật. */
+[data-gradient] .text-white {
+  color: #fff;
+}
+
+/*
+ * Nút chính tô gradient (`data-gradient-buttons`): chỉ phần tử gắn
+ * `btn-gradient` (cạnh `bg-indigo-600 text-white`) — tự chọn, không bắt theo
+ * tổ hợp class: logo ô vuông, chấm "hôm nay", ngày đang chọn cũng là
+ * `bg-indigo-600 text-white` nhưng phải giữ màu accent đặc (logo gradient là
+ * dấu hiệu "AI slop" rõ nhất). Các điểm dừng đã được tính ở độ sáng
+ * accent-600 nên chữ trắng vẫn ≥ 4,5:1. Ảnh nền che mất `hover:bg-indigo-500`,
+ * nên rê chuột / nhấn đổi độ sáng nhẹ thay thế — không bóng, không viền phát
+ * sáng. Nút khoá dùng `disabled:opacity-*` nên vẫn thấy mờ như cũ.
+ */
+[data-gradient-buttons] .btn-gradient {
+  background-image: var(--accent-gradient);
+}
+@media (hover: hover) {
+  [data-gradient-buttons] :is(button, a).btn-gradient:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+[data-gradient-buttons] :is(button, a).btn-gradient:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+/*
+ * Liquid Glass (`data-glass`: giao diện gradient bật "Liquid Glass", 018),
+ * theo Liquid Glass của Apple: tấm kính trong — thấy rõ dải màu phía sau —,
+ * mép bắt sáng ở trên trái (yếu hơn ở dưới phải), một vệt ánh nhạt từ góc
+ * trên trái, bóng đổ mềm, góc bo lớn hơn, nút dạng viên thuốc. Không có
+ * `data-glass` thì không luật nào ở đây khớp: giao diện gradient / chế độ
+ * thường y như trước.
+ *
+ * Chỉ phần tử tự gắn class mới thành kính — không bắt theo `bg-white`:
+ *   `.glass`          bề mặt trong dòng chảy trang (thẻ, khung lưới, header,
+ *                     BottomNav);
+ *   `.glass-float`    lớp nổi (hộp thoại, ngăn kéo, menu, ô chọn, toast,
+ *                     tooltip) — đục hơn, vì sau nó có thể là bất cứ thứ gì;
+ *   `.glass-btn`      nút phụ (hoặc khung nhóm nút) trên kính → viên thuốc
+ *                     trong mờ, không làm mờ; nút con của khung nhóm cũng
+ *                     thành viên thuốc;
+ *   `.glass-field`    ô nhập / nút mở Select, DateInput → nền trong mờ thay
+ *                     cho trắng đặc. Viền giữ nguyên: nó mang cả trạng thái
+ *                     lỗi (`border-rose-400`) và focus;
+ *   `.glass-tabbar`   BottomNav: dưới 640px thành thanh viên thuốc nổi, cách
+ *                     mép (xem `--bottom-nav-h` / `--safe-b` bên dưới);
+ *   `.glass-tab-active` mục đang chọn → viên thuốc mờ sau icon + nhãn (cùng
+ *                     độ đậm chữ — không chỉ dựa vào màu); `.glass-tab-line`
+ *                     (gạch trên của bản thường) ẩn đi;
+ *   `.glass-seg` / `.glass-seg-active` mục của nhóm chọn một (menu header,
+ *                     Ngày / Tuần / Tháng…) → bo viên thuốc; mục đang chọn là
+ *                     viên thuốc mờ như thanh điều hướng;
+ *   `.btn-gradient`   nút chính → viên thuốc có mép bắt sáng; bật tô gradient
+ *                     thì thành kính màu (`--glass-accent-gradient`);
+ *   `.glass-btn-solid` nút màu đặc khác (Xác nhận, Xoá) → chỉ viên thuốc + mép.
+ *
+ * Màu do paintTheme tính (`--glass-bg`, `-bar`, `-bar-ios`, `-float`,
+ * `-control`, `-control-hover`, `--glass-edge`, `-edge-lo`, `--glass-glow`,
+ * `--glass-sheen`, `-sheen-accent`, `--glass-border`, `--glass-pill`,
+ * `--glass-tab-text`, `--glass-accent-gradient`, `--glass-muted`): độ đục từng tầng được chọn
+ * sao cho chữ chính ≥ 7:1 trên thẻ, ≥ 4,5:1 trên thanh / lớp nổi / nút; chữ
+ * phụ ≥ 4,5:1 ở mọi chỗ; chữ trắng trên nút kính màu ≥ 4,5:1 — trên nền xấu
+ * nhất có thể nằm sau (mảng màu đặc bị làm mờ, lớp phủ tối của hộp thoại,
+ * vệt ánh). Bản vẽ cũ lưu trong `scheduler.themeCustom` (script chống nháy
+ * dùng lại) có thể thiếu biến mới cho tới khi vẽ lại: mọi `var()` mới đều có
+ * giá trị dự phòng.
+ *
+ * Ba cách vẽ, mỗi cách tránh một cái bẫy của `backdrop-filter`:
+ * - Thẻ `.glass` thường: chỉ trong mờ, KHÔNG làm mờ. Sau thẻ chỉ có dải màu
+ *   trơn, làm mờ cũng không thấy khác; còn `backdrop-filter` thì biến thẻ
+ *   thành containing block của mọi con `position: fixed` (Modal vẽ tại chỗ
+ *   trong trang sẽ bị nhốt trong thẻ) và thành stacking context (menu xổ ra
+ *   khỏi thẻ bị thẻ sau đè). Cũng vì thế mép bắt sáng của thẻ là bóng inset
+ *   chứ không phải pseudo-element (phải `position` thẻ), và không dùng
+ *   `border-image` (mất bo góc).
+ * - `.glass` đang `sticky` / `fixed` (header, BottomNav — nội dung cuộn qua
+ *   bên dưới): làm mờ ở `::before` phía sau nội dung, không ở chính phần tử.
+ *   Phần tử có `backdrop-filter` là "backdrop root": menu kính xổ ra từ
+ *   header (cũng có `backdrop-filter`) trên Chrome chỉ làm mờ được phần
+ *   header, phần thò xuống dưới thấy nguyên trang không mờ. Màu nền vẫn ở
+ *   chính header. iOS 26 chỉ lấy màu thanh trạng thái từ header khi nền của
+ *   nó đục ≥ 0,75: trên iOS / iPadOS (WebKit có `-webkit-touch-callout`)
+ *   header dùng `--glass-bg-bar-ios` (≥ 0,78), máy khác dùng `--glass-bg-bar`
+ *   trong hơn.
+ * - `.glass-float`: làm mờ thẳng trên phần tử. Các lớp nổi đều mờ dần khi
+ *   mở (`opacity`), mà `opacity` < 1 cũng là backdrop root: đặt ở `::before`
+ *   thì suốt lúc mở không có mờ rồi mờ "bật" lên khi xong. Đừng gắn nó lên
+ *   phần tử chứa con `position: fixed` — portal con đó ra ngoài.
+ * Làm mờ chỉ ở thanh và lớp nổi; thẻ, hàng, ô, nút không bao giờ.
+ *
+ * Phần đặc bên trong một tấm kính tự gắn class (mặc định giữ nền Tailwind):
+ *   `.glass-band`       dải không dính (hàng tiêu đề / tổng của lưới, đầu /
+ *                       chân ngăn Thông báo) → trong suốt, thấy kính sau nó;
+ *   `.glass-footer`     chân hộp thoại / Ctrl + K / ngăn Giao diện → slate-50
+ *                       nhạt 40%, vẫn đọc ra là một dải;
+ *   `.glass-inset`      khối lồng trong lớp nổi (tóm tắt ca, "Phần của bạn")
+ *                       → cùng slate-50 40%, viền xám thành đường sáng;
+ *   `.glass-sticky`     ô dính khi cuộn (cột tên, hàng thứ) — phải che nội
+ *                       dung cuộn dưới nó nên đặc, nhưng vẽ lại đúng phần thẻ
+ *                       kính bên cạnh (dải màu trang `fixed` + màu thẻ; iOS:
+ *                       `--glass-solid`); `.glass-sticky-me` thêm lớp
+ *                       indigo-50/40 của hàng "tôi". Không làm mờ ô dính:
+ *                       blur trên từng hàng / ô tốn GPU.
+ *
+ * Mép bắt sáng / bóng đổ ghép thêm vào bóng của Tailwind (`--tw-*-shadow`)
+ * thay vì đè; vòng `ring-slate-900/…` của bề mặt kính đổi sang đường sáng
+ * `--glass-border` (kính không có viền xám). Không chuyển động, không ánh cầu
+ * vồng, không phát sáng màu, không nhiễu hạt: kính đứng yên. Chỉ chuyển cảnh
+ * rê chuột / nhấn (theo `transition` của Tailwind, đường cong `--ease-app`).
+ * Trình duyệt không có `backdrop-filter`, hay người bật "giảm độ trong suốt",
+ * thì về đúng giao diện gradient không kính (khối cuối).
+ *
+ * Không dùng khúc xạ mép (`backdrop-filter: url(#svg)`): chỉ Chromium hiểu,
+ * Safari bỏ cả khai báo (mất luôn làm mờ) và cần một `<filter>` SVG trong DOM.
+ */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  /* Bóng đổ và bộ mép bắt sáng dùng chung. Bóng không phụ thuộc màu người
+     dùng nên nằm ở đây, chỉ đổi theo nền sáng / tối. Mép: vạch sáng 1px ở
+     trên + trái (bóng inset lệch xuống phải), vạch yếu hơn ở dưới + phải,
+     và quầng sáng mờ sát mép bên trong. */
+  [data-glass] {
+    --glass-drop: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06);
+    --glass-drop-float: 0 10px 40px rgb(0 0 0 / 0.16);
+    --glass-rim:
+      inset 1px 1px 0 0 var(--glass-edge, transparent),
+      inset -1px -1px 0 -0.5px var(--glass-edge-lo, transparent),
+      inset 0 0 12px var(--glass-glow, transparent);
+    --glass-rim-thin:
+      inset 1px 1px 0 0 var(--glass-edge, transparent),
+      inset -1px -1px 0 -0.5px var(--glass-edge-lo, transparent);
+    /* Mép của nút chính: nằm trên màu nhấn đặc / kính màu, nên là trắng mờ cố
+       định chứ không phải `--glass-edge` (nền sáng 0,9 — chói trên nút). */
+    --glass-rim-accent:
+      inset 1px 1px 0 0 rgb(255 255 255 / 0.4),
+      inset -1px -1px 0 -0.5px rgb(255 255 255 / 0.16);
+    --glass-sheen-layer: linear-gradient(135deg, var(--glass-sheen, transparent), transparent 45%);
+  }
+  /* Nền tối: quầng hẹp hơn (8px) để nó sáng rõ sát mép mà không lan tới chữ
+     — mỗi chút trắng sau chữ sáng là bớt tương phản (`GLASS_GLOW_AT_TEXT`
+     trong themeGradient.ts tính theo bề rộng này). */
+  [data-glass][data-theme='dark'] {
+    --glass-drop: 0 1px 2px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.24);
+    --glass-drop-float: 0 12px 48px rgb(0 0 0 / 0.45);
+    --glass-rim:
+      inset 1px 1px 0 0 var(--glass-edge, transparent),
+      inset -1px -1px 0 -0.5px var(--glass-edge-lo, transparent),
+      inset 0 0 8px var(--glass-glow, transparent);
+  }
+  /* Chữ phụ trên kính: bản đã tính cho mọi màu kính thấy được. Đặt ở <body>
+     chứ không ở <html>: `--color-slate-500` trên <html> (inline, do
+     paintTheme) là bản không kính, "giảm độ trong suốt" chỉ cần cho <body>
+     kế thừa lại nó. Dự phòng cho bản vẽ cũ chưa có `--glass-muted` (chỉ
+     khung hình đầu, trước khi ThemeContext vẽ lại). */
+  [data-glass] body {
+    --color-slate-500: var(--glass-muted, #5f5d59);
+  }
+  [data-glass][data-theme='dark'] body {
+    --color-slate-500: var(--glass-muted, #ababab);
+  }
+  /* Chữ màu nhấn (`text-indigo-600`: "Bạn", ngày hôm nay, liên kết trong hộp
+     thoại) trên kính: ở nền tối bậc 600 là màu nền nút, chỉ ~2,7:1 trên thẻ
+     trong mờ (~3,5:1 không kính); nền sáng cũng hụt 4,5:1 trên lớp nổi.
+     Bậc 700 là bậc chữ của cả hai nền (≥ 5,5:1). Bỏ qua lúc rê chuột / nhóm
+     được rê (để `hover:` / `group-hover:` của Tailwind còn tác dụng);
+     `:where()` giữ độ ưu tiên thấp để mục đang chọn (`.glass-tab-active`,
+     `.glass-seg-active`) vẫn thắng. */
+  [data-glass] :where(.text-indigo-600:not(:hover, .group:hover *)) {
+    color: var(--color-indigo-700);
+  }
+
+  [data-glass] .glass,
+  [data-glass] .glass-float {
+    --tw-ring-color: var(--glass-border);
+    border-color: var(--glass-border);
+    background-image: var(--glass-sheen-layer);
+  }
+  [data-glass] .glass {
+    background-color: var(--glass-bg);
+    box-shadow:
+      var(--glass-rim),
+      var(--glass-drop),
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+  /* Góc bo lớn hơn, liền mạch hơn. Chỉ bậc bo đã biết: dải / ô dính bên
+     trong thẻ nằm trong `overflow-hidden` / `overflow-clip` nên tự cắt theo. */
+  [data-glass] .glass:not(.sticky, .fixed).rounded-xl {
+    border-radius: 1rem;
+  }
+  [data-glass] .glass:is(.sticky, .fixed) {
+    background-color: var(--glass-bg-bar);
+    /* Thanh rộng hết màn hình: vệt ánh 135° sẽ thành một mảng sáng nửa trái. */
+    background-image: none;
+    /* Gỡ `backdrop-blur` sẵn có của header / BottomNav: mờ chuyển sang
+       ::before (xem trên). Viền sáng cũng sang đó — để ở đây nó nằm dưới
+       lớp mờ và bị nhoè mất. */
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+    isolation: isolate;
+  }
+  [data-glass] .glass:is(.sticky, .fixed)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 0 var(--glass-edge);
+    /* Lớp mờ đọc cả nền của chính thanh (đã vẽ trước nó) — nền đều màu
+       nên mờ rồi vẫn y như vậy, chỉ phần nội dung phía sau bị nhoè.
+       28px / 1,7 khớp `GLASS_SATURATE` trong themeGradient.ts. */
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+    backdrop-filter: blur(28px) saturate(1.7);
+  }
+  /* iOS / iPadOS (mọi trình duyệt ở đó đều là WebKit; Safari macOS không
+     khớp): header đủ đục để iOS 26 tô thanh trạng thái theo nó. */
+  @supports (-webkit-touch-callout: none) {
+    [data-glass] .glass.sticky {
+      background-color: var(--glass-bg-bar-ios, var(--glass-bg-bar));
+    }
+  }
+  [data-glass] .glass-float {
+    background-color: var(--glass-bg-float);
+    box-shadow:
+      var(--glass-rim),
+      var(--glass-drop-float),
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+    -webkit-backdrop-filter: blur(28px) saturate(1.7);
+    backdrop-filter: blur(28px) saturate(1.7);
+  }
+  [data-glass] .glass-float.rounded-lg {
+    border-radius: 1rem;
+  }
+  [data-glass] .glass-float:is(.rounded-xl, .rounded-2xl) {
+    border-radius: 1.25rem;
+  }
+  /* Bottom sheet (Modal, ngăn Giao diện) trên mobile: chỉ hai góc trên; góc
+     dưới vuông vì sát đáy màn hình. Từ 640px giữ đúng bậc của từng hộp
+     (`sm:rounded-none` của ngăn kéo cạnh phải không bị đụng tới). */
+  @media (max-width: 639.98px) {
+    [data-glass] .glass-float.rounded-t-2xl {
+      border-top-left-radius: 1.25rem;
+      border-top-right-radius: 1.25rem;
+    }
+  }
+  @media (min-width: 640px) {
+    [data-glass] .glass-float.sm\:rounded-xl {
+      border-radius: 1.25rem;
+    }
+  }
+
+  [data-glass] .glass-band {
+    background-color: transparent;
+  }
+  [data-glass] .glass-footer {
+    background-color: color-mix(in oklab, var(--color-slate-50) 40%, transparent);
+  }
+  /* Ô dính phải đặc (che nội dung cuộn dưới nó) mà vẫn trông như phần thẻ
+     kính bên cạnh: vẽ lại đúng thứ thẻ đang cho thấy — dải màu của trang
+     (`background-attachment: fixed`, cùng khung với `body::before`) phủ màu
+     thẻ `--glass-bg` — cộng 60% vệt ánh của thẻ (ánh thật đổi theo vị trí
+     trong thẻ: ở cột tên nó vào khoảng đó). iOS / iPadOS không hỗ trợ
+     `fixed` (thành `scroll`: mỗi ô một dải màu thu nhỏ) nên dùng màu đặc
+     `--glass-solid` (thẻ trên nền trang trung bình). Fallback `--glass-bg`:
+     bản vẽ cũ chưa có `--glass-solid` cho tới khi vẽ lại. Chữ trên ô vẫn
+     đủ tương phản: màu ghép của thẻ đã gồm mọi màu nền trang + ánh. */
+  [data-glass] :is(.glass-sticky, .glass-sticky-me) {
+    --glass-sticky-sheen: color-mix(in srgb, var(--glass-sheen, transparent) 60%, transparent);
+    --glass-sticky-me: color-mix(in oklab, var(--color-indigo-50) 40%, transparent);
+    background-color: var(--glass-solid, var(--glass-bg));
+    background-image: linear-gradient(var(--glass-sticky-sheen), var(--glass-sticky-sheen));
+  }
+  [data-glass] .glass-sticky-me {
+    background-image:
+      linear-gradient(var(--glass-sticky-me), var(--glass-sticky-me)),
+      linear-gradient(var(--glass-sticky-sheen), var(--glass-sticky-sheen));
+  }
+  @supports not (-webkit-touch-callout: none) {
+    [data-glass] .glass-sticky {
+      background-color: var(--app-bg);
+      background-image:
+        linear-gradient(var(--glass-sticky-sheen), var(--glass-sticky-sheen)),
+        linear-gradient(var(--glass-bg), var(--glass-bg)),
+        var(--app-gradient);
+      background-attachment: scroll, scroll, fixed;
+    }
+    [data-glass] .glass-sticky-me {
+      background-color: var(--app-bg);
+      background-image:
+        linear-gradient(var(--glass-sticky-me), var(--glass-sticky-me)),
+        linear-gradient(var(--glass-sticky-sheen), var(--glass-sticky-sheen)),
+        linear-gradient(var(--glass-bg), var(--glass-bg)),
+        var(--app-gradient);
+      background-attachment: scroll, scroll, scroll, fixed;
+    }
+  }
+  /* Ô dính đặc che mất mép bắt sáng (bóng inset của thẻ nằm dưới các con):
+     vẽ lại đoạn mép nó che. Cột tên (`left-0`) nằm sát mép trái; ô góc của
+     hàng tiêu đề (`border-b`, không phải hàng tổng `border-t`) và hàng thứ
+     dính trên (`top-0`) nằm sát mép trên. Ô góc bo theo góc thẻ (1rem) để
+     vạch mép đi theo đường cong. */
+  [data-glass] :is(.glass-sticky, .glass-sticky-me).left-0 {
+    box-shadow: inset 1px 0 0 0 var(--glass-edge, transparent);
+  }
+  [data-glass] .glass-band.border-b > .glass-sticky.left-0,
+  [data-glass] .glass-sticky.top-0 {
+    box-shadow: inset 1px 1px 0 0 var(--glass-edge, transparent);
+  }
+  [data-glass] .glass-band.border-b > .glass-sticky.left-0 {
+    border-top-left-radius: 1rem;
+  }
+  /* Khối lồng trong lớp nổi (tóm tắt ca, "Phần của bạn", hàng nâng cao, thẻ
+     xác nhận): trong mờ như chân hộp thoại — slate-50 40% —, viền xám thành
+     đường sáng. Chỉ đổi viền xám thường: viền đánh dấu (indigo / rose) giữ
+     nguyên. Nút / ô nhập bên trong đã được tính (màu ghép "chân hộp thoại"
+     nằm trong nền của tầng `control`). */
+  [data-glass] .glass-inset {
+    background-color: color-mix(in oklab, var(--color-slate-50) 40%, transparent);
+  }
+  [data-glass] .glass-inset.border-slate-200 {
+    border-color: var(--glass-border);
+  }
+  [data-glass] .glass-inset.ring-slate-200 {
+    --tw-ring-color: var(--glass-border);
+  }
+
+  /* Nút chính: viên thuốc có mép bắt sáng. Không tô gradient thì giữ màu
+     nhấn đặc (chữ trắng đã ≥ 4,5:1) — không thêm vệt ánh, nó làm nhạt góc
+     trên trái và tụt tương phản. */
+  [data-glass] .btn-gradient {
+    border-radius: 9999px;
+    box-shadow:
+      var(--glass-rim-accent),
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+  /* Tô gradient: kính màu — các điểm dừng trong mờ (`rgb(… / a)`), nền
+     `bg-indigo-600` gỡ đi để thấy phía sau. Độ đục và độ sáng đã tính cho chữ
+     trắng ≥ 4,5:1 kể cả vệt ánh nhẹ phủ lên (`--glass-sheen-accent`). Bản vẽ
+     cũ chưa có biến này thì về gradient đặc. */
+  [data-glass][data-gradient-buttons] .btn-gradient {
+    background-color: transparent;
+    background-image:
+      linear-gradient(135deg, var(--glass-sheen-accent, transparent), transparent 45%),
+      var(--glass-accent-gradient, var(--accent-gradient));
+  }
+
+  /* Nút hành động màu đặc khác (Xác nhận emerald…): cùng dáng viên thuốc +
+     mép của nút chính, giữ màu đặc (chữ trắng đã đạt). */
+  [data-glass] .glass-btn-solid {
+    border-radius: 9999px;
+    box-shadow:
+      var(--glass-rim-accent),
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+
+  /* Nút phụ: viên thuốc trong mờ + mép bắt sáng, không làm mờ. Khung nhóm
+     nút (`div.glass-btn`: Ngày / Tuần / Tháng, ‹ Hôm nay ›) cũng là viên
+     thuốc, nút con bo theo để không thò góc vuông ra ngoài đường cong. */
+  [data-glass] .glass-btn {
+    border-color: var(--glass-border);
+    border-radius: 9999px;
+    background-color: var(--glass-bg-control, var(--glass-bg));
+    box-shadow:
+      var(--glass-rim-thin),
+      var(--tw-inset-shadow, 0 0 #0000),
+      var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+  /* Vòng xám `ring-slate-200` của khung nhóm → đường sáng; lúc focus bàn
+     phím thì để nguyên vòng focus của Tailwind. */
+  [data-glass] .glass-btn:not(:focus-visible) {
+    --tw-ring-color: var(--glass-border);
+  }
+  /* Vạch ngăn `border-x` giữa các nút con thành hai cung xám trong viên
+     thuốc: bỏ đi, viên thuốc của nút đang chọn / rê chuột đủ tách nhau. */
+  [data-glass] .glass-btn > :is(button, a) {
+    border-color: transparent;
+    border-radius: 9999px;
+  }
+  @media (hover: hover) {
+    [data-glass] :is(button, a).glass-btn:hover:not(:disabled) {
+      background-color: var(--glass-bg-control-hover, var(--glass-bg-float));
+    }
+  }
+
+  /* Ô nhập: chỉ nền. Ô bị khoá giữ nền `disabled:` của Tailwind. */
+  [data-glass] .glass-field:not(:disabled) {
+    background-color: var(--glass-bg-control, var(--glass-bg));
+  }
+
+  /* Mục đang chọn của BottomNav: viên thuốc mờ thay cho gạch trên. Màu chữ
+     là bậc accent đọc được trên viên thuốc (`--glass-tab-text`). */
+  [data-glass] .glass-tab-active {
+    border-radius: 9999px;
+    background-color: var(--glass-pill, color-mix(in oklab, var(--color-slate-900) 8%, transparent));
+    color: var(--glass-tab-text, var(--color-indigo-600));
+  }
+  [data-glass] .glass-tab-line {
+    visibility: hidden;
+  }
+  /* Mục của nhóm chọn một (menu header, Ngày / Tuần / Tháng, Đơn giản /
+     Nâng cao…): `.glass-seg` bo viên thuốc (cả nền rê chuột), mục đang chọn
+     `.glass-seg-active` là cùng viên thuốc mờ như thanh điều hướng thay cho
+     khối `bg-indigo-50` đặc (ở nền tối là ô navy đậm như một cái lỗ). Chữ
+     `--glass-tab-text` đã được tính trên viên thuốc phủ lên thanh, lớp nổi
+     và nút phụ. */
+  [data-glass] .glass-seg {
+    border-radius: 9999px;
+  }
+  [data-glass] .glass-seg-active {
+    border-radius: 9999px;
+    background-color: var(--glass-pill, color-mix(in oklab, var(--color-slate-900) 8%, transparent));
+    color: var(--glass-tab-text, var(--color-indigo-700));
+  }
+
+  /* Thanh điều hướng nổi (mobile): cách hai mép và đáy, bo tròn hẳn, kính
+     tầng lớp nổi, không gạch trên. Mọi thứ đặt phía trên thanh (`.pb-mobile-
+     nav`, nút nổi, UpdatePrompt, thẻ hướng dẫn) tính từ `--bottom-nav-h` +
+     `--safe-b`, nên chỉ cần định nghĩa lại hai biến: đỉnh thanh = đáy
+     (`--safe-b`) + chiều cao (`--bottom-nav-h`: mục 3,5rem + đệm 0,25rem ×
+     2). */
+  @media (max-width: 639.98px) {
+    [data-glass] {
+      --bottom-nav-h: 4rem;
+      --safe-b: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
+    [data-glass] .glass.glass-tabbar {
+      left: max(0.75rem, env(safe-area-inset-left, 0px));
+      right: max(0.75rem, env(safe-area-inset-right, 0px));
+      bottom: var(--safe-b);
+      border-width: 0;
+      border-radius: 9999px;
+      /* Thanh nổi đã cách đáy bằng `bottom`: bỏ đệm vùng an toàn
+         (`pb-[env(safe-area-inset-bottom)]`) của bản thường. */
+      padding: 0.25rem;
+      background-color: var(--glass-bg-float, var(--glass-bg-bar));
+      background-image: var(--glass-sheen-layer);
+      box-shadow:
+        var(--glass-drop-float),
+        var(--tw-inset-shadow, 0 0 #0000),
+        var(--tw-inset-ring-shadow, 0 0 #0000),
+        var(--tw-ring-offset-shadow, 0 0 #0000),
+        var(--tw-ring-shadow, 0 0 #0000),
+        var(--tw-shadow, 0 0 #0000);
+    }
+    [data-glass] .glass.glass-tabbar::before {
+      box-shadow: var(--glass-rim);
+    }
+    /* Thanh nổi hẹp hơn bản thường 32px: bớt đệm ngang của mục để nhãn dài
+       nhất ("Chờ xác nhận", ~66px) vẫn một dòng — xuống dòng là thanh cao
+       hơn `--bottom-nav-h` và mọi thứ đặt phía trên nó tính sai. */
+    [data-glass] .glass.glass-tabbar a {
+      padding-inline: 0.125rem;
+    }
+  }
+  /* Máy rất hẹp (iPhone SE đời đầu, 320px): cách mép ít hơn để mục đủ rộng
+     cho nhãn một dòng; đệm thanh 0,125rem → cao 3,75rem. */
+  @media (max-width: 359.98px) {
+    [data-glass] {
+      --bottom-nav-h: 3.75rem;
+    }
+    [data-glass] .glass.glass-tabbar {
+      left: max(0.5rem, env(safe-area-inset-left, 0px));
+      right: max(0.5rem, env(safe-area-inset-right, 0px));
+      padding: 0.125rem;
+    }
+  }
+}
+/* "Khớp thì gỡ" thay vì bọc kính trong `not (… reduce)`: trình duyệt chưa
+   biết tính năng này (Safari, Firefox) coi truy vấn lạ là sai, kèm `not` có
+   thể vẫn sai và mất kính. `revert-layer` trả về đúng class Tailwind của phần
+   tử (`bg-white`, `bg-white/90 backdrop-blur`, `rounded-xl`…) — y như giao
+   diện gradient không kính. Mỗi thuộc tính khối trên đặt đều được liệt kê ở
+   đây; selector bọc `:is()` để độ ưu tiên ≥ mọi luật kính ở trên. Thứ không
+   nằm trong lớp Tailwind thì ghi lại nguyên giá trị: gradient của nút chính
+   (luật không lớp ở trên) và hai biến của thanh điều hướng (`:root`). */
+@media (prefers-reduced-transparency: reduce) {
+  [data-glass]
+    :is(
+      .glass,
+      .glass-float,
+      .glass:is(.sticky, .fixed),
+      .glass.glass-tabbar,
+      .glass:not(.sticky, .fixed).rounded-xl,
+      .glass-float:is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-t-2xl, .sm\:rounded-xl)
+    ) {
+    --tw-ring-color: revert-layer;
+    border-color: revert-layer;
+    border-width: revert-layer;
+    border-radius: revert-layer;
+    background-color: revert-layer;
+    background-image: revert-layer;
+    box-shadow: revert-layer;
+    -webkit-backdrop-filter: revert-layer;
+    backdrop-filter: revert-layer;
+    isolation: revert-layer;
+  }
+  /* Vị trí / đệm / viền chỉ thanh điều hướng nổi đổi — gỡ riêng ở đó. Gỡ
+     chung cho mọi `.glass` thì `revert-layer` cũng bỏ luật không lớp
+     `.app-header { padding-right: 12px }` (header lệch 12px so với nội dung). */
+  [data-glass] :is(.glass.glass-tabbar, .glass.glass-tabbar.glass-tabbar) {
+    border-width: revert-layer;
+    left: revert-layer;
+    right: revert-layer;
+    bottom: revert-layer;
+    padding: revert-layer;
+  }
+  [data-glass] :is(.glass.glass-tabbar a, .glass.glass-tabbar a.glass-tab-active) {
+    padding-inline: revert-layer;
+  }
+  [data-glass] .glass:is(.sticky, .fixed)::before {
+    content: none;
+  }
+  [data-glass]
+    :is(
+      .glass-band,
+      .glass-footer,
+      .glass-sticky,
+      .glass-sticky-me,
+      .glass-sticky.glass-sticky,
+      .glass-sticky-me.glass-sticky-me,
+      .glass-inset
+    ) {
+    background-color: revert-layer;
+    background-image: revert-layer;
+    background-attachment: revert-layer;
+  }
+  [data-glass]
+    :is(
+      .glass-sticky.left-0,
+      .glass-sticky-me.left-0,
+      .glass-band.border-b > .glass-sticky.left-0,
+      .glass-sticky.top-0
+    ) {
+    box-shadow: revert-layer;
+    border-top-left-radius: revert-layer;
+  }
+  [data-glass] :is(.glass-inset.border-slate-200, .glass-inset.ring-slate-200) {
+    --tw-ring-color: revert-layer;
+    border-color: revert-layer;
+  }
+  [data-glass] body,
+  [data-glass][data-theme='dark'] body {
+    --color-slate-500: inherit;
+  }
+  [data-glass] :where(.text-indigo-600:not(:hover, .group:hover *)) {
+    color: revert-layer;
+  }
+  [data-glass] :is(.glass-seg, .glass-seg-active, .glass-seg.glass-seg-active) {
+    border-radius: revert-layer;
+    background-color: revert-layer;
+    color: revert-layer;
+  }
+  [data-glass] :is(.glass-btn-solid, .glass-btn-solid.glass-btn-solid) {
+    border-radius: revert-layer;
+    box-shadow: revert-layer;
+  }
+  [data-glass] :is(.btn-gradient, .btn-gradient.btn-gradient) {
+    border-radius: revert-layer;
+    box-shadow: revert-layer;
+    background-color: revert-layer;
+    background-image: revert-layer;
+  }
+  [data-glass][data-gradient-buttons] :is(.btn-gradient, .btn-gradient.btn-gradient) {
+    background-image: var(--accent-gradient);
+  }
+  [data-glass]
+    :is(
+      .glass-btn,
+      .glass-btn:not(:focus-visible),
+      :is(button, a).glass-btn:hover:not(:disabled),
+      .glass-btn > button,
+      .glass-btn > a
+    ) {
+    --tw-ring-color: revert-layer;
+    border-color: revert-layer;
+    border-radius: revert-layer;
+    background-color: revert-layer;
+    box-shadow: revert-layer;
+  }
+  [data-glass] :is(.glass-field, .glass-field:not(:disabled)) {
+    background-color: revert-layer;
+  }
+  [data-glass] :is(.glass-tab-active, .glass-tab-line) {
+    border-radius: revert-layer;
+    background-color: revert-layer;
+    color: revert-layer;
+    visibility: revert-layer;
+  }
+  [data-glass] {
+    --bottom-nav-h: 3.5rem;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+}
+
 [data-theme='dark'] .text-white {
   color: #fff;
+}
+
+/*
+ * Thanh trượt Hướng / Độ đậm (ThemeDrawer). Kiểu mặc định của trình duyệt vẽ
+ * rãnh trắng sáng cả ở giao diện tối — chướng mắt đúng lúc đang chỉnh màu.
+ * Rãnh lấy slate-200, phần đã kéo và nút kéo lấy màu nhấn, nên đổi theo giao
+ * diện đang xem thử. `--fill` (phần trăm) do component đặt: Chromium không có
+ * phần "đã kéo" riêng như `::-moz-range-progress`.
+ */
+.theme-range {
+  appearance: none;
+  background: transparent;
+}
+.theme-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-indigo-600) var(--fill, 0%),
+    var(--color-slate-200) var(--fill, 0%)
+  );
+}
+.theme-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-slate-200);
+}
+.theme-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--color-indigo-600);
+}
+.theme-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid var(--color-white);
+  border-radius: 9999px;
+  background: var(--color-indigo-600);
+  box-shadow: 0 0 0 1px var(--color-slate-300);
+}
+.theme-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-white);
+  border-radius: 9999px;
+  background: var(--color-indigo-600);
+  box-shadow: 0 0 0 1px var(--color-slate-300);
+}
+.theme-range:focus-visible {
+  outline: none;
+}
+.theme-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px var(--color-indigo-300);
+}
+.theme-range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px var(--color-indigo-300);
 }
 
 /* Khe hở của ring-offset mặc định là #fff cứng, không theo biến màu. */

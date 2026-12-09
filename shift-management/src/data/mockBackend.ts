@@ -15,6 +15,8 @@ import type {
   ShiftTemplate,
   ShiftWithAssignments,
   TemplateInput,
+  ThemePreset,
+  ThemePresetInput,
   UUID,
 } from '../types'
 import { currentMockProfile } from '../auth/mockAuth'
@@ -37,7 +39,11 @@ import {
   normalizeLocationIds,
   sameLocationIds,
 } from '../lib/locations'
-import { ForbiddenError, type SchedulerBackend } from './backend'
+import {
+  ForbiddenError,
+  type SchedulerBackend,
+  type ThemePresetList,
+} from './backend'
 import {
   MOCK_ASSIGNMENTS,
   MOCK_LOCATIONS,
@@ -51,6 +57,7 @@ import {
   saveMockProfileEdit,
 } from './mockAccounts'
 import { hasLeft, isActiveAdmin } from '../lib/employment'
+import { MAX_THEME_PRESETS } from '../lib/themeGradient'
 
 // v4: thêm nơi trực (012) và gộp ca mẫu thành Sáng / Chiều / Tối.
 const STORAGE_KEY = 'scheduler.mock.v4'
@@ -62,6 +69,8 @@ interface Snapshot {
   templates: ShiftTemplate[]
   locations: Location[]
   logs: ActionLog[]
+  /** Giao diện đã lưu của mọi tài khoản mẫu (017); đọc / ghi lọc theo người. */
+  themePresets: ThemePreset[]
   // Tài khoản (kể cả phần admin đã sửa) nằm ở mockAccounts.ts: đăng nhập
   // mock cũng cần đọc.
 }
@@ -73,6 +82,7 @@ function seed(): Snapshot {
     templates: MOCK_TEMPLATES,
     locations: MOCK_LOCATIONS,
     logs: [],
+    themePresets: [],
   }
 }
 
@@ -85,6 +95,11 @@ function load(): Snapshot {
       return {
         ...saved,
         locations: saved.locations ?? [],
+        // Dữ liệu mẫu lưu trước 017; trước 018 thì giao diện không có `glass`.
+        themePresets: (saved.themePresets ?? []).map((p) => ({
+          ...p,
+          glass: p.glass === true,
+        })),
         assignments: saved.assignments.map((a) => ({
           ...a,
           location_ids: a.location_ids ?? [],
@@ -100,12 +115,22 @@ function load(): Snapshot {
 let state: Snapshot = load()
 const listeners = new Set<() => void>()
 
-function persist() {
+/** Lưu xuống localStorage mà không báo ai — xem `persist`. */
+function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
   } catch {
     // Storage full or disabled — the in-memory copy still works for this session.
   }
+}
+
+/**
+ * Lưu rồi báo các màn hình tải lại, như Realtime của bản thật. Giao diện đã
+ * lưu (017) không nằm trong Realtime nên ghi bằng `save()`: báo ở đây là kéo
+ * theo tải lại toàn bộ lịch chỉ vì đổi màu nền.
+ */
+function persist() {
+  save()
   listeners.forEach((fn) => fn())
 }
 
@@ -313,6 +338,68 @@ function assertLocationInput(input: LocationInput, id: UUID | null) {
       'duplicate key value violates unique constraint "locations_name_lower_unique"',
     )
   }
+}
+
+// ---- giao diện gradient: bản sao bảng + trigger của 017 ----
+// Câu báo lỗi giống hệt bản Postgres / supabaseBackend.
+
+const THEME_LIMIT_ERROR = 'Mỗi người lưu tối đa 5 giao diện.'
+const THEME_PRESET_GONE_MESSAGE =
+  'Không tìm thấy giao diện này — có thể đã bị xoá ở máy khác.'
+
+function themeCheck(name: string): Error {
+  return new Error(
+    `new row for relation "theme_presets" violates check constraint "theme_presets_${name}_valid"`,
+  )
+}
+
+/** Cột smallint: PostgREST từ chối số lẻ trước cả khi tới ràng buộc check. */
+function assertSmallint(value: number) {
+  if (!Number.isInteger(value)) {
+    throw new Error(`invalid input syntax for type smallint: "${value}"`)
+  }
+}
+
+/**
+ * Các ràng buộc check của 017, trên dữ liệu đã qua trigger (tên đã trim).
+ * Trả về đúng các cột được ghi, như `themePresetRow` của bản Supabase.
+ */
+function themePresetFields(input: ThemePresetInput): ThemePresetInput {
+  const name = input.name.trim()
+  // char_length của Postgres đếm theo ký tự (code point), không theo UTF-16.
+  const nameLength = [...name].length
+  if (nameLength < 1 || nameLength > 40) throw themeCheck('name')
+  if (input.base !== 'light' && input.base !== 'dark') throw themeCheck('base')
+  if (
+    !Array.isArray(input.colors) ||
+    input.colors.length < 1 ||
+    input.colors.length > 5 ||
+    !input.colors.every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c))
+  ) {
+    throw themeCheck('colors')
+  }
+  assertSmallint(input.angle)
+  if (input.angle < 0 || input.angle > 359) throw themeCheck('angle')
+  assertSmallint(input.intensity)
+  if (input.intensity < 0 || input.intensity > 100) throw themeCheck('intensity')
+  return {
+    name,
+    base: input.base,
+    colors: [...input.colors],
+    angle: input.angle,
+    intensity: input.intensity,
+    buttons: input.buttons,
+    // Cột của 018, mặc định false. Giao diện lưu trên máy trước 018 không có
+    // trường này.
+    glass: input.glass === true,
+  }
+}
+
+/** Không có phiên đăng nhập = anon, mà anon không có quyền gì trên bảng. */
+function themeOwner(): UUID {
+  const id = me()
+  if (!id) throw new Error('permission denied for table theme_presets')
+  return id
 }
 
 /** Bản sao trigger của 008: chỉ admin tạo / sửa / xoá ca mẫu. */
@@ -1251,6 +1338,72 @@ const baseBackend: SchedulerBackend = {
     await delay(null)
   },
 
+  // ---- giao diện gradient (017) ----
+  // Không pushLog: bản thật cố ý không ghi nhật ký cho bảng này.
+
+  listThemePresets(): Promise<ThemePresetList> {
+    // RLS của bản thật: chỉ dòng của mình, cũ trước mới sau. Bản mẫu luôn
+    // "đã chạy 018".
+    const mine = me()
+    return delay({
+      presets: state.themePresets
+        .filter((p) => p.user_id === mine)
+        .sort(
+          (a, b) =>
+            a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id),
+        )
+        .map((p) => ({ ...p, colors: [...p.colors] })),
+      glass: true,
+    })
+  },
+
+  async createThemePreset(input: ThemePresetInput): Promise<ThemePreset> {
+    const owner = themeOwner()
+    const fields = themePresetFields(input)
+    // Trigger đếm trước khi thêm; JS chạy một luồng nên không cần khoá.
+    const count = state.themePresets.filter((p) => p.user_id === owner).length
+    if (count >= MAX_THEME_PRESETS) throw new Error(THEME_LIMIT_ERROR)
+    const now = new Date().toISOString()
+    const created: ThemePreset = {
+      ...fields,
+      id: uid('theme'),
+      user_id: owner,
+      created_at: now,
+      updated_at: now,
+    }
+    state.themePresets = [...state.themePresets, created]
+    save()
+    return delay({ ...created, colors: [...created.colors] })
+  },
+
+  async updateThemePreset(id: UUID, input: ThemePresetInput) {
+    const owner = themeOwner()
+    const before = state.themePresets.find(
+      (p) => p.id === id && p.user_id === owner,
+    )
+    // RLS lọc mất dòng không phải của mình như dòng không còn: 0 dòng.
+    if (!before) throw new Error(THEME_PRESET_GONE_MESSAGE)
+    const fields = themePresetFields(input)
+    const after: ThemePreset = {
+      ...before,
+      ...fields,
+      updated_at: new Date().toISOString(),
+    }
+    state.themePresets = state.themePresets.map((p) => (p.id === id ? after : p))
+    save()
+    await delay(null)
+  },
+
+  async deleteThemePreset(id: UUID) {
+    const owner = themeOwner()
+    // Không còn / không phải của mình: 0 dòng, không lỗi — như bản thật.
+    state.themePresets = state.themePresets.filter(
+      (p) => !(p.id === id && p.user_id === owner),
+    )
+    save()
+    await delay(null)
+  },
+
   // ---- action log ----
 
   listActionLogs(query: ActionLogQuery): Promise<ActionLogPage> {
@@ -1322,6 +1475,11 @@ function guardLeft(b: SchedulerBackend): SchedulerBackend {
     createLocation: (i) => (left() ? deny() : b.createLocation(i)),
     updateLocation: (id, i) => (left() ? deny() : b.updateLocation(id, i)),
     deleteLocation: (id) => (left() ? deny() : b.deleteLocation(id)),
+    listThemePresets: () =>
+      left() ? delay({ presets: [], glass: true }) : b.listThemePresets(),
+    createThemePreset: (i) => (left() ? deny() : b.createThemePreset(i)),
+    updateThemePreset: (id, i) => (left() ? deny() : b.updateThemePreset(id, i)),
+    deleteThemePreset: (id) => (left() ? deny() : b.deleteThemePreset(id)),
   }
 }
 

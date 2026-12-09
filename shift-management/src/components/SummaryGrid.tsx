@@ -51,15 +51,15 @@ export function SummaryGrid({
   const minWidth = LEFT_COL + days.length * dayWidth + TOTAL_COL
 
   return (
-    <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+    <div className="overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
       <div className="overflow-x-auto">
         <div style={{ minWidth }}>
           {/* ---- day header ---- */}
           <div
-            className="grid border-b border-slate-200 bg-slate-50"
+            className="glass-band grid border-b border-slate-200 bg-slate-50"
             style={{ gridTemplateColumns: gridTemplate }}
           >
-            <div className="sticky left-0 z-20 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500">
+            <div className="glass-sticky sticky left-0 z-20 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-500">
               {t('common.staff')}
             </div>
             {days.map((day) => {
@@ -137,10 +137,10 @@ export function SummaryGrid({
 
               {/* ---- tổng theo từng ngày ---- */}
               <div
-                className="grid border-t border-slate-200 bg-slate-50"
+                className="glass-band grid border-t border-slate-200 bg-slate-50"
                 style={{ gridTemplateColumns: gridTemplate }}
               >
-                <div className="sticky left-0 z-20 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
+                <div className="glass-sticky sticky left-0 z-20 border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-600">
                   {t('summary.dayTotal')}
                 </div>
                 {days.map((day) => {
@@ -206,7 +206,7 @@ function StaffRow({
     >
       <div
         className={`sticky left-0 z-20 flex items-center gap-2 border-r border-slate-200 px-3 py-2 ${
-          isMe ? 'bg-indigo-50' : 'bg-white'
+          isMe ? 'glass-sticky-me bg-indigo-50' : 'glass-sticky bg-white'
         }`}
       >
         <Avatar

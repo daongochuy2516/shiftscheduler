@@ -304,7 +304,7 @@ export function AllShiftsPage() {
             }}
           />
 
-          <div className="flex rounded-md bg-white p-0.5 shadow-xs ring-1 ring-slate-200">
+          <div className="glass-btn flex rounded-md bg-white p-0.5 shadow-xs ring-1 ring-slate-200">
             {WINDOWS.map((w) => (
               <button
                 key={w.id}
@@ -312,7 +312,7 @@ export function AllShiftsPage() {
                 onClick={() => changeWindow(w.id)}
                 className={`rounded px-2.5 py-1 text-sm font-medium transition ${
                   window === w.id
-                    ? 'bg-indigo-50 text-indigo-700'
+                    ? 'glass-seg-active bg-indigo-50 text-indigo-700'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >

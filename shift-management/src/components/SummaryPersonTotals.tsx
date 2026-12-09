@@ -32,7 +32,7 @@ export function SummaryPersonTotals({
   const { t } = useI18n()
 
   return (
-    <section className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-900/5">
+    <section className="overflow-hidden rounded-xl glass bg-white shadow-sm ring-1 ring-slate-900/5">
       <h2 className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-500">
         {title}
       </h2>

@@ -295,7 +295,7 @@ function TourStepView({
         role="dialog"
         aria-modal="true"
         aria-label={TOURS[tourId].title[lang]}
-        className="tour-card absolute rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-slate-900/10"
+        className="tour-card glass-float absolute rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-slate-900/10"
         style={cardStyle}
       >
         <div className="mb-1 flex items-center gap-2">
@@ -331,7 +331,7 @@ function TourStepView({
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
+                className="glass-btn inline-flex min-h-10 items-center gap-1 rounded-md px-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
               >
                 <ArrowLeft className="h-4 w-4" />
                 {t('tour.back')}
@@ -341,7 +341,7 @@ function TourStepView({
               type="button"
               autoFocus
               onClick={onNext}
-              className="inline-flex min-h-10 items-center gap-1 rounded-md bg-indigo-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 sm:min-h-0 sm:py-1.5"
+              className="inline-flex min-h-10 items-center gap-1 rounded-md btn-gradient bg-indigo-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 sm:min-h-0 sm:py-1.5"
             >
               {last ? (
                 <>
@@ -375,7 +375,7 @@ function WelcomeCard({
     <div
       role="dialog"
       aria-label={t('tour.welcomeTitle')}
-      className="tour-card fixed inset-x-4 bottom-[calc(var(--bottom-nav-h)+var(--safe-b)+5.5rem)] z-[45] rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-900/10 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-80"
+      className="tour-card glass-float fixed inset-x-4 bottom-[calc(var(--bottom-nav-h)+var(--safe-b)+5.5rem)] z-[45] rounded-2xl bg-white p-4 shadow-xl ring-1 ring-slate-900/10 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:w-80"
     >
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
@@ -390,14 +390,14 @@ function WelcomeCard({
         <button
           type="button"
           onClick={onDismiss}
-          className="min-h-10 rounded-md px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
+          className="glass-btn min-h-10 rounded-md px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:min-h-0 sm:py-1.5"
         >
           {t('tour.later')}
         </button>
         <button
           type="button"
           onClick={onStart}
-          className="min-h-10 rounded-md bg-indigo-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 sm:min-h-0 sm:py-1.5"
+          className="min-h-10 rounded-md btn-gradient bg-indigo-600 px-3 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 sm:min-h-0 sm:py-1.5"
         >
           {t('tour.start')}
         </button>

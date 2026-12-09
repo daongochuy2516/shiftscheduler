@@ -188,7 +188,7 @@ export function ShiftSearchBar({
     <div ref={rootRef} className="relative w-full sm:w-auto">
       {/* Thanh dài ra theo chip; tới giới hạn thì chip xuống dòng. */}
       <div
-        className="flex min-h-10 w-full flex-wrap items-center gap-1 rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2.5 shadow-xs transition focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:min-h-9 sm:max-w-2xl sm:min-w-60"
+        className="glass-field flex min-h-10 w-full flex-wrap items-center gap-1 rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2.5 shadow-xs transition focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 sm:min-h-9 sm:max-w-2xl sm:min-w-60"
         onClick={(e) => {
           // Bấm vào khoảng trống của thanh thì focus ô chữ, như một input thật.
           if (e.target === e.currentTarget) inputRef.current?.focus()
@@ -278,7 +278,7 @@ export function ShiftSearchBar({
               ? t(FIELDS.find((f) => f.id === editing)!.label)
               : t('allShifts.filter.chooseField')
           }
-          className="absolute right-0 left-0 z-30 mt-1 rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10 sm:left-auto sm:w-72"
+          className="glass-float absolute right-0 left-0 z-30 mt-1 rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-slate-900/10 sm:left-auto sm:w-72"
         >
           {/* ---- bước 1: chọn loại bộ lọc ---- */}
           {popover.step === 'fields' && (
@@ -404,7 +404,7 @@ function DateFilterEditor({
             if (ok && key) onApply(key)
           }
         }}
-        className={`w-full min-h-11 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base tabular-nums shadow-xs outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:min-h-0 sm:text-sm ${
+        className={`glass-field w-full min-h-11 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-base tabular-nums shadow-xs outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:min-h-0 sm:text-sm ${
           text.length === 10 && !ok ? 'text-rose-600' : 'text-slate-900'
         }`}
       />

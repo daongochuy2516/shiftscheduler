@@ -16,6 +16,7 @@ import {
   Monitor,
   Moon,
   MoonStar,
+  Palette,
   Plus,
   ScrollText,
   Search,
@@ -57,6 +58,7 @@ import { promptInstall, useInstallState } from '../pwa/install'
 import { copyText } from '../lib/clipboard'
 import { OfflineBanner } from './OfflineBanner'
 import { InstallHelpModal } from './InstallHelpModal'
+import { ThemeDrawer } from './ThemeDrawer'
 
 const NAV: {
   to: string
@@ -87,14 +89,31 @@ function greetingKey(): TranslationKey {
   return 'greeting.evening'
 }
 
-const THEME_ICON = { system: Monitor, light: Sun, dark: Moon, oled: MoonStar } as const
-/** Cùng thứ tự đổi với dòng Giao diện trên PC: Hệ thống → Sáng → Tối → Tối OLED. */
-const THEME_NEXT = { system: 'light', light: 'dark', dark: 'oled', oled: 'system' } as const
+const THEME_ICON = {
+  system: Monitor,
+  light: Sun,
+  dark: Moon,
+  oled: MoonStar,
+  custom: Palette,
+} as const
+/**
+ * Cùng thứ tự đổi với dòng Giao diện trên PC: Hệ thống → Sáng → Tối → Tối
+ * OLED. Giao diện gradient không nằm trong vòng: bấm là về Hệ thống.
+ */
+const THEME_NEXT = {
+  system: 'light',
+  light: 'dark',
+  dark: 'oled',
+  oled: 'system',
+  custom: 'system',
+} as const
+/** `custom` chỉ dùng khi không có tên — bình thường dòng ghi tên giao diện. */
 const THEME_LABEL = {
   system: 'theme.systemShort',
   light: 'theme.light',
   dark: 'theme.dark',
   oled: 'theme.oled',
+  custom: 'theme.custom',
 } as const satisfies Record<keyof typeof THEME_ICON, TranslationKey>
 
 /**
@@ -137,13 +156,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const { openCreate } = useShiftEditor()
   const { setCenterOpen } = useNotifications()
   const { t, lang, setLang } = useI18n()
-  const { pref: themePref, setPref: setThemePref } = useTheme()
+  const { pref: themePref, setPref: setThemePref, custom: customTheme } = useTheme()
+  const themeValue =
+    themePref === 'custom' && customTheme ? customTheme.name : t(THEME_LABEL[themePref])
   const navigate = useNavigate()
   const notify = useNotify()
   const overlay = useOverlayParams()
   const { params } = overlay
   const [signingOut, setSigningOut] = useState(false)
   const [changingPassword, setChangingPassword] = useState(false)
+  /** Ngăn Giao diện: thoáng qua như Đổi mật khẩu, không lên URL. */
+  const [themeDrawerOpen, setThemeDrawerOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   /**
    * Bảng chọn của nút Tạo ca khi mở dạng hộp thoại: nút nổi trên điện thoại
@@ -382,10 +405,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-full flex-col sm:h-dvh sm:min-h-0 sm:overflow-hidden">
+    <div className="app-root flex min-h-full flex-col sm:h-dvh sm:min-h-0 sm:overflow-hidden">
       <header
         ref={headerRef}
-        className="app-header sticky top-0 z-40 shrink-0 border-b border-slate-200 bg-white/90 backdrop-blur"
+        className="app-header glass sticky top-0 z-40 shrink-0 border-b border-slate-200 bg-white/90 backdrop-blur"
       >
         <div
           className="safe-x mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-2 py-3"
@@ -416,9 +439,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 end={end}
                 data-tour={`nav-${to}`}
                 className={({ isActive }) =>
-                  `inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition ${
+                  `glass-seg inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition ${
                     isActive
-                      ? 'bg-indigo-50 text-indigo-700'
+                      ? 'glass-seg-active bg-indigo-50 text-indigo-700'
                       : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   }`
                 }
@@ -493,6 +516,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                     onInstall={onInstall}
                     onCopyLink={() => void copyLink()}
                     onChangePassword={() => setChangingPassword(true)}
+                    onCustomizeTheme={() => setThemeDrawerOpen(true)}
                     onSignOut={handleSignOut}
                     signingOut={signingOut}
                   />
@@ -543,7 +567,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         onClick={() => setNewShift('menu')}
         aria-label={t('nav.newShift')}
         data-tour="fab"
-        className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg transition active:bg-indigo-700 sm:hidden"
+        className="fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full btn-gradient bg-indigo-600 text-white shadow-lg transition active:bg-indigo-700 sm:hidden"
         style={{ bottom: 'calc(var(--bottom-nav-h) + var(--safe-b) + 1rem)' }}
       >
         <Plus className="h-6 w-6" />
@@ -688,14 +712,26 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setThemePref(THEME_NEXT[themePref])}
-              aria-label={`${t('theme.label')}: ${t(THEME_LABEL[themePref])} · ${t('menu.themeNext', { theme: t(THEME_LABEL[THEME_NEXT[themePref]]) })}`}
+              aria-label={`${t('theme.label')}: ${themeValue} · ${t('menu.themeNext', { theme: t(THEME_LABEL[THEME_NEXT[themePref]]) })}`}
               className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
             >
               <SheetIcon icon={THEME_ICON[themePref]} tone="bg-slate-100 text-slate-600" />
               {t('theme.label')}
-              <span className="ml-auto text-sm font-normal text-slate-500">
-                {t(THEME_LABEL[themePref])}
+              <span className="ml-auto max-w-[45%] truncate text-sm font-normal text-slate-500">
+                {themeValue}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAccountOpen(false)
+                setThemeDrawerOpen(true)
+              }}
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
+            >
+              <SheetIcon icon={Palette} tone="bg-slate-100 text-slate-600" />
+              {t('theme.customize')}
             </button>
 
             {/* Đăng xuất tách khỏi nhóm trên bằng đường kẻ, nhưng cùng tông xám
@@ -737,6 +773,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {installHelpOpen && (
         <InstallHelpModal onClose={() => setInstallHelpOpen(false)} />
       )}
+
+      {themeDrawerOpen && <ThemeDrawer onClose={() => setThemeDrawerOpen(false)} />}
 
       {newShift && (
         <Modal
@@ -800,6 +838,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           onClaimTemplate={() => setNewShift('templates')}
           onManageLocations={() => openManage('locations')}
           onChangePassword={() => setChangingPassword(true)}
+          onCustomizeTheme={() => setThemeDrawerOpen(true)}
           onSignOut={handleSignOut}
         />
       )}

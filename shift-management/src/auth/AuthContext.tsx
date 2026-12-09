@@ -9,6 +9,7 @@ import {
 } from 'react'
 import type { Account } from '../types'
 import { clearOfflineData, setOfflineOwner } from '../data/offlineCache'
+import { useTheme } from '../theme/ThemeContext'
 import { auth } from './index'
 
 interface AuthContextValue {
@@ -83,6 +84,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // thì cũng đọc lại định kỳ: ngày nghỉ đặt trong Supabase không đi qua
   // Realtime, không có vòng này thì người vừa nghỉ vẫn thấy giao diện cũ
   // (dù database đã trả rỗng và từ chối mọi thao tác) tới khi đổi tab.
+  // Giao diện gradient đang dùng trên máy là của một tài khoản (017): đăng
+  // xuất / đổi người thì bỏ ngay, như bản lưu offline. Chờ phiên khôi phục
+  // xong (`loading`) mới so — lúc đó `user` còn null dù vẫn đăng nhập.
+  const { syncUser } = useTheme()
+  const themeOwner = loading ? undefined : (user?.id ?? null)
+  useEffect(() => {
+    if (themeOwner !== undefined) syncUser(themeOwner)
+  }, [themeOwner, syncUser])
+
   const signedIn = user !== null
   useEffect(() => {
     if (!signedIn) return

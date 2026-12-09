@@ -203,7 +203,9 @@ export function Select<T extends string>({
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKeyDown}
-        className={`${className} flex items-center gap-2 text-left`}
+        // glass-field: ở chế độ kính ô ăn nền trong mờ thay cho nền trắng đặc.
+        // Ô bị khoá thì giữ nền xám để vẫn nhận ra là không sửa được.
+        className={`${className} ${disabled ? '' : 'glass-field'} flex items-center gap-2 text-left`}
       >
         {selected?.icon}
         {/* Mọi nhãn chồng lên nhau trong cùng một ô lưới, chỉ nhãn đang chọn
@@ -318,7 +320,7 @@ function SelectPanel<T extends string>({
         bottom: pos.bottom,
         minWidth: pos.width,
       }}
-      className={`select-panel fixed z-[65] max-h-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg bg-white p-1 shadow-lg ring-1 ring-slate-900/10 ${
+      className={`select-panel glass-float fixed z-[65] max-h-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg bg-white p-1 shadow-lg ring-1 ring-slate-900/10 ${
         pos.up ? 'is-up' : ''
       }`}
     >

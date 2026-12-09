@@ -289,3 +289,51 @@ export interface AssignmentInput {
    */
   location_ids?: UUID[]
 }
+
+// ---- giao diện gradient (017) ----
+
+/** Nền của một giao diện gradient: mọi luật của chế độ sáng / tối vẫn áp. */
+export type ThemeBase = 'light' | 'dark'
+
+/**
+ * Phần "trông thế nào" của một giao diện gradient — đủ để vẽ, không gắn với
+ * ai. Mẫu có sẵn (lib/themeTemplates.ts) và bản xem trước khi đang chỉnh chỉ
+ * là `ThemeLook`; lưu vào tài khoản mới thành `ThemePreset`.
+ */
+export interface ThemeLook {
+  base: ThemeBase
+  /** 1–5 màu `#rrggbb` chữ thường, theo thứ tự dải gradient. */
+  colors: string[]
+  /** Hướng dải màu, độ: 0–359 (0 = từ dưới lên, 90 = từ trái sang, như CSS). */
+  angle: number
+  /** Độ đậm màu 0–100: bao nhiêu màu gradient thấm vào nền và bề mặt. */
+  intensity: number
+  /** Nút chính (nền màu nhấn, chữ trắng) cũng tô gradient. */
+  buttons: boolean
+  /**
+   * Liquid Glass (liquid glass): header, thẻ, hộp thoại, menu trong mờ và
+   * làm mờ phần phía sau. Cột của 018: chưa chạy thì đọc về `false` và không
+   * gửi lên.
+   */
+  glass: boolean
+}
+
+/** Dữ liệu gửi lên khi tạo / sửa một giao diện đã lưu. */
+export interface ThemePresetInput extends ThemeLook {
+  /** 1–40 ký tự sau khi bỏ khoảng trắng hai đầu. */
+  name: string
+}
+
+/**
+ * Một giao diện gradient đã lưu, riêng từng tài khoản (bảng `theme_presets`
+ * của 017). Mỗi người tối đa `MAX_THEME_PRESETS` (lib/themeGradient.ts) —
+ * database chặn thật. Chỉ chủ sở hữu đọc / ghi được; không vào nhật ký.
+ */
+export interface ThemePreset extends ThemePresetInput {
+  id: UUID
+  user_id: UUID
+  /** ISO timestamp */
+  created_at: string
+  /** ISO timestamp — đổi mỗi lần sửa; dùng để biết bản lưu trên máy đã cũ. */
+  updated_at: string
+}

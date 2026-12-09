@@ -215,7 +215,7 @@ export function SummaryPage() {
 
       {/* ---- điều hướng thời gian + chế độ xem ---- */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center rounded-md bg-white shadow-xs ring-1 ring-slate-200">
+        <div className="glass-btn flex items-center rounded-md bg-white shadow-xs ring-1 ring-slate-200">
           <button
             type="button"
             onClick={() => step(-1)}
@@ -257,7 +257,7 @@ export function SummaryPage() {
         </div>
 
         <div className="order-3 ml-auto flex w-full items-center gap-2 sm:order-none sm:w-auto">
-          <div className="flex flex-1 rounded-md bg-white p-0.5 shadow-xs ring-1 ring-slate-200 sm:flex-none">
+          <div className="glass-btn flex flex-1 rounded-md bg-white p-0.5 shadow-xs ring-1 ring-slate-200 sm:flex-none">
             {VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -265,7 +265,7 @@ export function SummaryPage() {
                 onClick={() => navigate(date, v.id)}
                 className={`min-h-10 flex-1 rounded px-2.5 text-sm font-medium transition sm:min-h-0 sm:flex-none sm:py-1 ${
                   view === v.id
-                    ? 'bg-indigo-50 text-indigo-700'
+                    ? 'glass-seg-active bg-indigo-50 text-indigo-700'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -367,7 +367,7 @@ function Stat({
   muted?: boolean
 }) {
   return (
-    <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-900/5">
+    <div className="rounded-xl glass bg-white px-4 py-3 shadow-sm ring-1 ring-slate-900/5">
       <dt className="text-xs font-medium text-slate-500">{label}</dt>
       <dd
         className={`mt-0.5 text-xl font-medium tabular-nums ${

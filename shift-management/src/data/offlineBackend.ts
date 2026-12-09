@@ -1,6 +1,11 @@
-import type { SchedulerBackend } from './backend'
-import type { ShiftWithAssignments } from '../types'
-import { offlineKey, readCached, writeCached } from './offlineCache'
+import type { SchedulerBackend, ThemePresetList } from './backend'
+import type { ShiftWithAssignments, ThemePreset } from '../types'
+import {
+  forgetCached,
+  offlineKey,
+  readCached,
+  writeCached,
+} from './offlineCache'
 import {
   countBlockedWrite,
   countCacheRead,
@@ -104,6 +109,25 @@ function fillLocationIds(
   return shifts
 }
 
+/**
+ * Bản lưu danh sách giao diện do phiên bản app trước 018 ghi là một mảng
+ * `ThemePreset` không có `glass`. Đổi về dạng `ThemePresetList`: mỗi giao
+ * diện `glass: false`, và coi như chưa biết có cột đó (`glass: false` — ẩn ô
+ * kính tới khi đọc được từ máy chủ; offline cũng không lưu được).
+ */
+function normalizeThemePresets(
+  result: ThemePresetList | ThemePreset[] | null,
+): ThemePresetList | null {
+  if (result === null) return null
+  const list = Array.isArray(result) ? { presets: result, glass: false } : result
+  return {
+    presets: list.presets.map((p) =>
+      p.glass === true || p.glass === false ? p : { ...p, glass: false },
+    ),
+    glass: list.glass === true,
+  }
+}
+
 /** Thao tác ghi khi offline: chặn ngay, không xếp hàng gửi sau. */
 function online<A extends unknown[], R>(
   fn: (...args: A) => Promise<R>,
@@ -115,6 +139,20 @@ function online<A extends unknown[], R>(
     }
     return fn(...args)
   }
+}
+
+/**
+ * Ghi giao diện thành công thì bỏ bản lưu danh sách giao diện. ScheduleContext
+ * đọc lại danh sách ngay sau mỗi lần ghi; còn bản lưu thì mạng chậm (quá
+ * `SLOW_MS`) hay hỏng là cachedRead trả danh sách TRƯỚC lần ghi mà không báo
+ * lỗi — bản vừa sửa bị đổi về bản cũ, giao diện vừa tạo / vừa xoá lệch với
+ * máy chủ. Không còn bản lưu thì lần đọc đó chờ mạng hoặc ném lỗi, và
+ * ScheduleContext tự vá danh sách tại chỗ. Lần đọc thành công sau lưu lại.
+ */
+async function dropThemePresetCache<R>(result: R): Promise<R> {
+  const key = offlineKey('themePresets')
+  if (key) await forgetCached(key)
+  return result
 }
 
 /**
@@ -159,6 +197,13 @@ export function withOfflineCache(inner: SchedulerBackend): SchedulerBackend {
     // admin offline vẫn xem được. Bị từ chối thì không có gì để lưu.
     listAccounts: () => cachedRead('accounts', () => inner.listAccounts()),
 
+    // Bản lưu theo tài khoản như mọi thứ khác (offlineKey): offline vẫn liệt
+    // kê được giao diện đã lưu, dù không sửa / xoá được.
+    listThemePresets: () =>
+      cachedRead<ThemePresetList | ThemePreset[] | null>('themePresets', () =>
+        inner.listThemePresets(),
+      ).then(normalizeThemePresets),
+
     updateProfile: online((id, input) => inner.updateProfile(id, input)),
     createShift: online((input, assignments) =>
       inner.createShift(input, assignments),
@@ -179,6 +224,15 @@ export function withOfflineCache(inner: SchedulerBackend): SchedulerBackend {
     createLocation: online((input) => inner.createLocation(input)),
     updateLocation: online((id, input) => inner.updateLocation(id, input)),
     deleteLocation: online((id) => inner.deleteLocation(id)),
+    createThemePreset: online((input) =>
+      inner.createThemePreset(input).then(dropThemePresetCache),
+    ),
+    updateThemePreset: online((id, input) =>
+      inner.updateThemePreset(id, input).then(dropThemePresetCache),
+    ),
+    deleteThemePreset: online((id) =>
+      inner.deleteThemePreset(id).then(dropThemePresetCache),
+    ),
 
     subscribe(onChange) {
       const unsubscribe = inner.subscribe(onChange)

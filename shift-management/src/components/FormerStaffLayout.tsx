@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { CalendarClock, KeyRound, LogOut } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { useI18n } from '../i18n/I18nContext'
+import { useTheme } from '../theme/ThemeContext'
 import { IS_MOCK_BACKEND } from '../data'
 import { resetOfflineData } from '../data/offlineCache'
 import {
@@ -43,6 +44,14 @@ export function FormerStaffLayout() {
     if (userId) clearStoredNotifications(userId)
   }, [userId])
 
+  // Giao diện gradient đã lưu (017) cũng là dữ liệu từ lúc còn làm: database
+  // không còn trả nó, và ở đây không có chỗ đổi giao diện — về chế độ nền
+  // của nó thay vì kẹt mãi.
+  const { custom, setPref } = useTheme()
+  useEffect(() => {
+    if (custom) setPref(custom.look.base)
+  }, [custom, setPref])
+
   if (!userId) return null
 
   return (
@@ -51,7 +60,7 @@ export function FormerStaffLayout() {
       <div className="flex min-h-dvh flex-col">
         {/* Không gắn .app-header: lớp đó lùi lề phải theo thanh cuộn của
             #app-scroll, còn ở đây cả trang cuộn. */}
-        <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+        <header className="glass sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
           <div
             className="safe-x mx-auto flex max-w-[1600px] items-center justify-between gap-4 py-3"
             style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}

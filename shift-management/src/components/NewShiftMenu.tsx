@@ -261,7 +261,7 @@ export function NewShiftButton({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500"
+        className="inline-flex items-center gap-1.5 rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500"
       >
         <Plus className="h-4 w-4" />
         {t('nav.newShift')}
@@ -304,7 +304,7 @@ function NewShiftPanel({ label, children }: { label: string; children: ReactNode
       role="menu"
       aria-label={label}
       data-tour="new-shift-menu"
-      className="menu-panel absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-900/10"
+      className="menu-panel glass-float absolute top-full right-0 z-50 mt-2 w-80 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-900/10"
     >
       {children}
     </div>

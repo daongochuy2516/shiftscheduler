@@ -80,7 +80,7 @@ export function MyShiftsPage() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-900/5">
+    <div className="rounded-xl glass bg-white px-4 py-3 shadow-sm ring-1 ring-slate-900/5">
       <dt className="text-xs font-medium text-slate-500">{label}</dt>
       <dd className="mt-0.5 text-xl font-medium text-slate-900 tabular-nums">
         {value}

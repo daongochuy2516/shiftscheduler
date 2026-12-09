@@ -59,7 +59,7 @@ function Toast({ item }: { item: AppNotification }) {
       role={item.kind === 'error' ? 'alert' : 'status'}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="toast-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-white p-3 shadow-lg ring-1 ring-slate-900/10"
+      className="toast-in glass-float pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-white p-3 shadow-lg ring-1 ring-slate-900/10"
     >
       <NotificationIcon kind={item.kind} />
       {/* Bấm vào nội dung: mở ngăn thông báo và coi như đã xem. */}
