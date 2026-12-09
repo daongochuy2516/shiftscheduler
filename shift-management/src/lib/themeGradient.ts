@@ -25,6 +25,37 @@ export const THEME_NAME_MAX = 40
 const HEX6 = /^#[0-9a-f]{6}$/
 
 /** Normalise '#ABC' / 'abc' / '#AABBCC' → '#aabbcc'; null if invalid. */
+/** HSL (độ, 0–1, 0–1) → `#rrggbb`. */
+function hslToHex(h: number, s: number, l: number): string {
+  const a = s * Math.min(l, 1 - l)
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12
+    const v = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+    return Math.round(v * 255).toString(16).padStart(2, '0')
+  }
+  return `#${channel(0)}${channel(8)}${channel(4)}`
+}
+
+/**
+ * Bộ màu ngẫu nhiên cho nút "Surprise Me!" của trình chỉnh: 2–3 màu cùng một
+ * "họ" (các sắc cách nhau 25–50°, thỉnh thoảng nhảy hẳn sang sắc đối) và một
+ * hướng dải màu. Chỉ chọn sắc và độ rực — độ sáng cuối cùng do `paintTheme`
+ * quyết theo nền Sáng / Tối nên kết quả nào cũng đọc được. Độ đậm và nền do
+ * người dùng chọn, không đụng tới. `rng` để thử nghiệm; mặc định `Math.random`.
+ */
+export function randomThemeLook(rng: () => number = Math.random): { colors: string[]; angle: number } {
+  const between = (lo: number, hi: number) => lo + rng() * (hi - lo)
+  const count = rng() < 0.6 ? 3 : 2
+  const start = between(0, 360)
+  const step = between(25, 50) * (rng() < 0.5 ? 1 : -1)
+  const jump = rng() < 0.3 ? between(120, 180) : 0
+  const colors = Array.from({ length: count }, (_, i) => {
+    const hue = (start + step * i + (i === count - 1 ? jump : 0) + 360) % 360
+    return hslToHex(hue, between(0.62, 0.86), between(0.46, 0.62))
+  })
+  return { colors, angle: Math.floor(between(0, 360)) }
+}
+
 export function normalizeHex(input: string): string | null {
   const raw = input.trim().replace(/^#/, '').toLowerCase()
   if (/^[0-9a-f]{3}$/.test(raw)) {

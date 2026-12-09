@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   AlertTriangle,
   ArrowUp,
+  Dices,
   Monitor,
   Moon,
   MoonStar,
@@ -22,6 +23,7 @@ import {
   MAX_THEME_PRESETS,
   THEME_NAME_MAX,
   normalizeHex,
+  randomThemeLook,
   swatchGradient,
   validateThemeInput,
 } from '../lib/themeGradient'
@@ -541,24 +543,43 @@ export function ThemeDrawer({ onClose }: { onClose: () => void }) {
                     )
                   })}
                 </ul>
-                {draft.colors.length < MAX_THEME_COLORS && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-1 gap-y-0.5">
+                  {draft.colors.length < MAX_THEME_COLORS && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const last = draft.colors[draft.colors.length - 1]
+                        patch({
+                          colors: [
+                            ...draft.colors,
+                            { key: nextColorKey(), hex: last.hex, text: last.hex },
+                          ],
+                        })
+                      }}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 sm:min-h-0 sm:py-1"
+                    >
+                      <Plus className="h-4 w-4" />
+                      {t('themeDrawer.addColor')}
+                    </button>
+                  )}
+                  {/* Thay cả bộ màu và hướng bằng một bộ ngẫu nhiên; nền, độ đậm
+                      và các ô tích giữ nguyên. Xem thử ngay như mọi thay đổi. */}
                   <button
                     type="button"
                     onClick={() => {
-                      const last = draft.colors[draft.colors.length - 1]
+                      const next = randomThemeLook()
                       patch({
-                        colors: [
-                          ...draft.colors,
-                          { key: nextColorKey(), hex: last.hex, text: last.hex },
-                        ],
+                        colors: next.colors.map((hex) => ({ key: nextColorKey(), hex, text: hex })),
+                        angle: next.angle,
                       })
                     }}
-                    className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 sm:min-h-0 sm:py-1"
+                    data-tooltip={t('themeDrawer.randomizeTip')}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 sm:min-h-0 sm:py-1"
                   >
-                    <Plus className="h-4 w-4" />
-                    {t('themeDrawer.addColor')}
+                    <Dices className="h-4 w-4" />
+                    {t('themeDrawer.randomize')}
                   </button>
-                )}
+                </div>
               </div>
 
               <div>

@@ -174,11 +174,11 @@ export const TOURS: Record<TourId, Tour> = {
         text: {
           vi: {
             title: 'Tài khoản',
-            body: 'Bấm avatar để mở: Tổng kết, Nhật ký, Hướng dẫn, đổi mật khẩu, ngôn ngữ, giao diện và đăng xuất.',
+            body: 'Bấm avatar để mở: Hồ sơ, Tổng kết, Nhật ký, Hướng dẫn, giao diện, ngôn ngữ, đổi mật khẩu và đăng xuất.',
           },
           en: {
             title: 'Your account',
-            body: 'Tap your avatar for Summary, Activity, Help, change password, language, theme and sign out.',
+            body: 'Tap your avatar for Profile, Summary, Activity, Help, theme, language, change password and sign out.',
           },
         },
       },
@@ -565,8 +565,8 @@ export const TOURS: Record<TourId, Tour> = {
         targets: ['account-mobile'],
         screen: 'mobile',
         text: {
-          vi: { title: 'Tài khoản', body: 'Giao diện, ngôn ngữ, đổi mật khẩu, Hướng dẫn và đăng xuất (bấm hai lần) nằm trong bảng mở ra khi bấm avatar.' },
-          en: { title: 'Your account', body: 'Theme, language, change password, Help and sign out (press twice) are in the sheet behind your avatar.' },
+          vi: { title: 'Tài khoản', body: 'Hướng dẫn, giao diện, ngôn ngữ, đổi mật khẩu và đăng xuất (bấm hai lần) nằm trong bảng mở ra khi bấm avatar.' },
+          en: { title: 'Your account', body: 'Help, theme, language, change password and sign out (press twice) are in the sheet behind your avatar.' },
         },
       },
     ],

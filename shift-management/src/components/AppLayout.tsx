@@ -116,6 +116,11 @@ const THEME_LABEL = {
   custom: 'theme.custom',
 } as const satisfies Record<keyof typeof THEME_ICON, TranslationKey>
 
+/** Đường kẻ chia nhóm của bảng tài khoản — cùng nhóm với menu nút lưới trên PC. */
+function SheetSeparator() {
+  return <div role="separator" className="mx-3 my-1 h-px bg-slate-100" />
+}
+
 /**
  * Icon trong vòng tròn màu ở bảng avatar (mobile). Cùng màu với ô tương ứng
  * trong nút lưới trên PC (HeaderMenu) để hai bản nhìn như một app.
@@ -597,6 +602,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
               {t('nav.profile')}
             </NavLink>
 
+            {isAdmin && (
+              <NavLink
+                to="/accounts"
+                onClick={() => setAccountOpen(false)}
+                className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
+              >
+                <SheetIcon icon={UserCog} tone="bg-slate-100 text-slate-600" />
+                {t('nav.accounts')}
+              </NavLink>
+            )}
+
             <NavLink
               to="/summary"
               onClick={() => setAccountOpen(false)}
@@ -633,28 +649,49 @@ export function AppLayout({ children }: { children: ReactNode }) {
               {t('nav.help')}
             </NavLink>
 
-            {isAdmin && (
-              <NavLink
-                to="/accounts"
-                onClick={() => setAccountOpen(false)}
-                className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
-              >
-                <SheetIcon icon={UserCog} tone="bg-slate-100 text-slate-600" />
-                {t('nav.accounts')}
-              </NavLink>
-            )}
+            <SheetSeparator />
+
+            <button
+              type="button"
+              onClick={() => setThemePref(THEME_NEXT[themePref])}
+              aria-label={`${t('theme.label')}: ${themeValue} · ${t('menu.themeNext', { theme: t(THEME_LABEL[THEME_NEXT[themePref]]) })}`}
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
+            >
+              <SheetIcon icon={THEME_ICON[themePref]} tone="bg-slate-100 text-slate-600" />
+              {t('theme.label')}
+              <span className="ml-auto max-w-[45%] truncate text-sm font-normal text-slate-500">
+                {themeValue}
+              </span>
+            </button>
 
             <button
               type="button"
               onClick={() => {
                 setAccountOpen(false)
-                setPaletteOpen(true)
+                setThemeDrawerOpen(true)
               }}
               className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
             >
-              <SheetIcon icon={Search} tone="bg-slate-100 text-slate-600" />
-              {t('palette.title')}
+              <SheetIcon icon={Palette} tone="bg-slate-100 text-slate-600" />
+              {t('theme.customize')}
             </button>
+
+            {/* Bấm để đổi như ô trên PC; giá trị đang dùng ghi ở bên phải.
+                Sheet giữ mở để bấm tiếp nếu cần. */}
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
+              aria-label={`${t('nav.language')}: ${t('menu.langName')} · ${t('menu.langNext')}`}
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
+            >
+              <SheetIcon icon={Languages} tone="bg-slate-100 text-slate-600" />
+              {t('nav.language')}
+              <span className="ml-auto text-sm font-normal text-slate-500">
+                {t('menu.langName')}
+              </span>
+            </button>
+
+            <SheetSeparator />
 
             {onInstall && (
               <button
@@ -694,50 +731,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
               {t('pwd.title')}
             </button>
 
-            {/* Bấm để đổi như ô trên PC; giá trị đang dùng ghi ở bên phải.
-                Sheet giữ mở để bấm tiếp nếu cần. */}
-            <button
-              type="button"
-              onClick={() => setLang(lang === 'vi' ? 'en' : 'vi')}
-              aria-label={`${t('nav.language')}: ${t('menu.langName')} · ${t('menu.langNext')}`}
-              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
-            >
-              <SheetIcon icon={Languages} tone="bg-slate-100 text-slate-600" />
-              {t('nav.language')}
-              <span className="ml-auto text-sm font-normal text-slate-500">
-                {t('menu.langName')}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setThemePref(THEME_NEXT[themePref])}
-              aria-label={`${t('theme.label')}: ${themeValue} · ${t('menu.themeNext', { theme: t(THEME_LABEL[THEME_NEXT[themePref]]) })}`}
-              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
-            >
-              <SheetIcon icon={THEME_ICON[themePref]} tone="bg-slate-100 text-slate-600" />
-              {t('theme.label')}
-              <span className="ml-auto max-w-[45%] truncate text-sm font-normal text-slate-500">
-                {themeValue}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setAccountOpen(false)
-                setThemeDrawerOpen(true)
-              }}
-              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
-            >
-              <SheetIcon icon={Palette} tone="bg-slate-100 text-slate-600" />
-              {t('theme.customize')}
-            </button>
+            <SheetSeparator />
 
             {/* Đăng xuất tách khỏi nhóm trên bằng đường kẻ, nhưng cùng tông xám
                 với các mục khác: đỏ sẵn thì lại hút mắt vào đúng nút không nên
                 bấm nhầm. Chỉ đỏ lúc đang chạm / rê chuột, và khi chờ bấm lần hai. */}
-            <div className="border-t border-slate-100 pt-1">
+            <div>
               {/* Bấm hai lần mới đăng xuất, giống ô Đăng xuất trên PC. */}
               <button
                 type="button"
@@ -762,6 +761,20 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   : t('auth.signOut')}
               </button>
             </div>
+
+            {/* Như dòng Quick Search cuối menu trên PC: tách riêng ở đáy. */}
+            <SheetSeparator />
+            <button
+              type="button"
+              onClick={() => {
+                setAccountOpen(false)
+                setPaletteOpen(true)
+              }}
+              className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
+            >
+              <SheetIcon icon={Search} tone="bg-slate-100 text-slate-600" />
+              {t('palette.title')}
+            </button>
           </div>
         </Modal>
       )}
