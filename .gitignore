@@ -17,6 +17,8 @@ Thumbs.db
 
 # Editor / tooling
 .claude/
+# Cấu hình MCP cục bộ (có thể chứa key / token)
+.mcp.json
 .vscode/*
 !.vscode/extensions.json
 .idea/
