@@ -1,6 +1,6 @@
 # Roadmap — Phân quyền và luật điểm danh
 
-Trạng thái hiện tại của ứng dụng nằm ở [README.md](README.md).
+Trạng thái hiện tại của ứng dụng nằm ở [README.md](../README.md).
 
 **Đã làm** trong `supabase/005_attendance.sql` (README mục 8b): vai trò `staff` / `admin`, ba luật đầu ở mục 1, khoá lượt đã điểm danh (bỏ điểm danh, sửa giờ, gỡ), chặn xoá và dời ngày ca đã có người điểm danh, cột `confirmed_at`.
 

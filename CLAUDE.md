@@ -2,7 +2,7 @@
 
 Ứng dụng xếp ca nội bộ: **một ca chứa nhiều lượt phân công**, mỗi nhân viên trong ca có khung giờ và trạng thái (`pending` / `confirmed`) riêng. SPA React, backend là Supabase (Postgres + Auth + Realtime), không có server riêng.
 
-- Hướng dẫn sử dụng và trạng thái hiện tại: [shift-management/README.md](shift-management/README.md)
+- Hướng dẫn sử dụng và trạng thái hiện tại: [README.md](README.md) (ở gốc repo)
 - Thiết kế phân quyền và luật điểm danh, kèm phần còn chưa làm: [shift-management/roadmap.md](shift-management/roadmap.md)
 
 ## Lệnh
