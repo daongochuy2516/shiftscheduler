@@ -1303,7 +1303,7 @@ Luật điểm danh ([mục 8b](#8b-chấm-công-và-luật-điểm-danh)) tồn
 - Class Tailwind phải viết nguyên chuỗi, không ghép từ mảnh lúc chạy (`bg-${x}-50` sẽ không được sinh) — xem `PALETTE` trong `src/lib/colors.ts`.
 - Bộ lọc của trang nằm trên URL qua `useUrlParams()` (`src/lib/urlParams.ts`); trang ghi lại giá trị đã chuẩn hoá bằng `useCanonicalParams()` (`src/lib/canonicalParams.ts`). Hộp thoại có địa chỉ mở / đóng qua `useOverlayParams()` và tên tham số nằm trong `OVERLAY_PARAMS`. Thêm tham số mới thì thêm vào bảng ở [mục 10](#đường-dẫn).
 - Giờ là chuỗi `HH:mm`, ngày là chuỗi `yyyy-MM-dd` theo **giờ máy** — dùng `toDateKey` / `fromDateKey` trong `src/lib/time.ts`, không dùng `toISOString()` (lệch ngày vì UTC). Giờ Postgres trả về (`HH:mm:ss`) qua `normalizeTime`.
-- Quy ước chi tiết cho người (và công cụ) sửa mã nằm ở [CLAUDE.md](CLAUDE.md) ở gốc repo.
+- Quy ước chi tiết cho người (và công cụ) sửa mã nằm ở [docs/agent.md](docs/agent.md).
 
 ### Tải ca theo lát cắt
 
