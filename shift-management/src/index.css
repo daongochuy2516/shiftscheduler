@@ -1234,6 +1234,9 @@ body {
 .toast-in {
   animation: toast-in 200ms var(--ease-app);
 }
+/* Mã QR phóng to (BankQr.tsx, `.lightbox-panel`): bay từ mã nhỏ ra / về bằng
+   Web Animations API (FLIP — điểm đầu chỉ biết lúc chạy), không có ở đây.
+   Lớp mờ phía sau là `.modal-backdrop` như Modal. */
 /* Bảng lệnh nhanh (Ctrl + K) bật ra ở mọi cỡ màn hình — nó nằm trên cao, không
    phải bottom sheet như Modal trên mobile. */
 .palette-panel {

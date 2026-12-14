@@ -741,8 +741,9 @@ function AppCard() {
   )
 }
 
-const OFFLINE_KINDS: readonly OfflineKind[] = ['shifts', 'bounds', 'logs', 'profiles', 'templates', 'locations', 'accounts']
+const OFFLINE_KINDS: readonly OfflineKind[] = ['shifts', 'bounds', 'logs', 'profiles', 'templates', 'locations', 'accounts', 'bank']
 const KIND_LABEL: Record<OfflineKind, TranslationKey> = {
+  bank: 'status.offline.kind.bank',
   shifts: 'status.offline.kind.shifts',
   bounds: 'status.offline.kind.bounds',
   logs: 'status.offline.kind.logs',

@@ -38,7 +38,7 @@ const THEMES: { id: BaseThemePref; icon: typeof Sun; label: TranslationKey }[] =
 ]
 
 /**
- * Nút lưới trên header PC: gom trang Tài khoản (chỉ admin), Trạng thái, Hướng
+ * Nút lưới trên header PC: gom trang Ops (chỉ admin), Trạng thái, Hướng
  * dẫn, thông báo, giao diện, ngôn ngữ, copy link, đổi mật khẩu và đăng xuất
  * vào một menu, để header đỡ chật.
  *
@@ -143,9 +143,9 @@ export function HeaderMenu({
           {isAdmin && (
             <Item
               icon={UserCog}
-              tour="menu-accounts"
-              label={t('nav.accounts')}
-              onClick={() => run(() => navigate('/accounts'))}
+              tour="menu-ops"
+              label={t('nav.ops')}
+              onClick={() => run(() => navigate('/ops'))}
             />
           )}
           <Item

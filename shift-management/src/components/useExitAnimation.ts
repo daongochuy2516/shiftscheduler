@@ -1,4 +1,4 @@
-import { useLayoutEffect, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 
 /**
  * Hiệu ứng đóng cho hộp thoại / ngăn kéo mà không phải sửa chỗ gọi.
@@ -16,12 +16,27 @@ import { useLayoutEffect, type RefObject } from 'react'
  * menu). Bản sao gắn vào `body` nên mất cha — ta chụp toạ độ lúc đóng rồi
  * đặt bản sao `fixed` đúng chỗ đó. Lớp phủ đã `fixed` toàn màn hình thì không
  * cần.
+ *
+ * `onClone`: gọi ngay sau khi bản sao vào trang, cho hiệu ứng đóng phải tính
+ * bằng JS (vd mã QR phóng to bay ngược về đúng chỗ mã nhỏ — đích chỉ biết lúc
+ * đóng). Hiệu ứng đó phải xong trong `durationMs`. Không gọi khi người dùng
+ * bật "giảm chuyển động" (khi đó không có bản sao).
  */
 export function useExitAnimation(
   ref: RefObject<HTMLElement | null>,
   durationMs: number,
-  { freezePosition = false }: { freezePosition?: boolean } = {},
+  {
+    freezePosition = false,
+    onClone,
+  }: { freezePosition?: boolean; onClone?: (clone: HTMLElement) => void } = {},
 ) {
+  // Bản mới nhất ở ref: effect dưới chỉ chạy lại khi node đổi, không theo
+  // mỗi lần vẽ (callback thường là hàm mới mỗi lần).
+  const onCloneRef = useRef(onClone)
+  useEffect(() => {
+    onCloneRef.current = onClone
+  })
+
   useLayoutEffect(() => {
     const node = ref.current
     if (!node) return
@@ -69,6 +84,12 @@ export function useExitAnimation(
         document.body.appendChild(clone)
         const all = clone.querySelectorAll('*')
         for (const [i, top] of scrolled) all[i].scrollTop = top
+        // Bản sao còn trên trang thêm một lúc: bỏ id để mở lại ngay (Esc rồi ↓)
+        // thì getElementById / aria-activedescendant / aria-controls trỏ vào
+        // bản mới chứ không vào bản sao đang mờ dần.
+        clone.removeAttribute('id')
+        clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'))
+        onCloneRef.current?.(clone)
         window.setTimeout(() => clone.remove(), durationMs)
       })
     }

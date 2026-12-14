@@ -16,6 +16,8 @@
  *   không làm gì: app chạy như chưa có bản lưu.
  */
 
+import { clearQrCache, resetQrCache, setQrCacheOwner } from './qrImageCache'
+
 const DB_NAME = 'thinkmay-offline'
 const STORE = 'reads'
 const MAX_ENTRIES = 400
@@ -97,6 +99,8 @@ function expired(savedAt: number): boolean {
  * sang người khác thì xoá bản lưu của mọi người còn lại.
  */
 export function setOfflineOwner(id: string | null) {
+  // Ảnh QR của mình (qrImageCache.ts) đi cùng vòng đời bản lưu.
+  setQrCacheOwner(id)
   if (id === owner) return
   owner = id
   // Mở app là dịp dọn: bản lưu của người khác, và mục đã quá hạn.
@@ -194,6 +198,7 @@ function dropOtherOwners(keep: string): Promise<void> {
 /** Xoá mọi bản lưu trên máy (đăng xuất). */
 export function clearOfflineData(): Promise<void> {
   owner = null
+  void clearQrCache()
   return withStore<void>('readwrite', (store) => store.clear(), undefined)
 }
 
@@ -202,6 +207,7 @@ export function clearOfflineData(): Promise<void> {
  * sau đó lại được lưu như thường.
  */
 export function resetOfflineData(): Promise<void> {
+  void resetQrCache()
   return withStore<void>('readwrite', (store) => store.clear(), undefined)
 }
 
@@ -214,6 +220,7 @@ export type OfflineKind =
   | 'templates'
   | 'locations'
   | 'accounts'
+  | 'bank'
 
 const KINDS: readonly OfflineKind[] = [
   'shifts',
@@ -223,6 +230,7 @@ const KINDS: readonly OfflineKind[] = [
   'templates',
   'locations',
   'accounts',
+  'bank',
 ]
 
 export interface OfflineStats {
@@ -253,6 +261,7 @@ export async function offlineStats(): Promise<OfflineStats | null> {
       templates: 0,
       locations: 0,
       accounts: 0,
+      bank: 0,
     },
   })
   const encoder = new TextEncoder()
