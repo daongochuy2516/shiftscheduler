@@ -337,3 +337,46 @@ export interface ThemePreset extends ThemePresetInput {
   /** ISO timestamp — đổi mỗi lần sửa; dùng để biết bản lưu trên máy đã cũ. */
   updated_at: string
 }
+
+/** Đúng hai thông tin được lưu — không có tên chủ tài khoản hay gì khác (019). */
+export interface BankAccountInput {
+  bank_name: string
+  /** Chỉ chữ số, 6–20 số (lib/bank.ts chuẩn hoá trước khi gửi). */
+  account_number: string
+}
+
+/**
+ * Tài khoản ngân hàng của một người (bảng `bank_accounts` của 019), mỗi người
+ * tối đa một. Chính chủ và admin đọc được; CHỈ chính chủ sửa / xoá được —
+ * admin cũng không. Không vào Nhật ký chung: mọi thay đổi ghi vào nhật ký
+ * riêng `BankAccountLog`.
+ */
+export interface BankAccount extends BankAccountInput {
+  user_id: UUID
+  /** ISO timestamp */
+  created_at: string
+  /** ISO timestamp */
+  updated_at: string
+}
+
+export type BankLogAction = 'created' | 'updated' | 'deleted'
+
+/**
+ * Một dòng nhật ký riêng của tài khoản ngân hàng (`bank_account_logs`, 019) —
+ * chỉ trigger ghi. Cùng luật xem với `BankAccount`: chính chủ xem của mình,
+ * admin xem tất cả. `old_*` rỗng khi thêm mới, `new_*` rỗng khi xoá.
+ */
+export interface BankAccountLog {
+  id: UUID
+  /** Tài khoản ngân hàng của ai. */
+  user_id: UUID
+  /** Ai lưu — luôn là chính chủ qua web; `null` = thao tác trong SQL Editor. */
+  actor_id: UUID | null
+  action: BankLogAction
+  old_bank_name: string | null
+  old_account_number: string | null
+  new_bank_name: string | null
+  new_account_number: string | null
+  /** ISO timestamp */
+  created_at: string
+}

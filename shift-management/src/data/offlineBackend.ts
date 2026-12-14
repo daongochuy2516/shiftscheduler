@@ -155,6 +155,40 @@ async function dropThemePresetCache<R>(result: R): Promise<R> {
   return result
 }
 
+/** Tên bản lưu tài khoản ngân hàng / nhật ký riêng (019) của chính một người. */
+function bankCacheName(part: 'accounts' | 'logs', userId: string): string {
+  return `bank|${part}|${userId}`
+}
+
+/**
+ * Ghi tài khoản ngân hàng thành công thì bỏ bản lưu của mình (cả nhật ký
+ * riêng) — cùng lý do như giao diện: mạng chậm là cachedRead trả bản TRƯỚC
+ * lần ghi mà không báo gì.
+ */
+async function dropBankCache(userId: string): Promise<void> {
+  for (const part of ['accounts', 'logs'] as const) {
+    const key = offlineKey(bankCacheName(part, userId))
+    if (key) await forgetCached(key)
+  }
+}
+
+/**
+ * Đọc chỉ qua mạng, không bao giờ lưu xuống máy: dành cho dữ liệu nhạy cảm
+ * mà quyền xem có thể bị thu lại (danh sách ngân hàng của mọi người — chỉ
+ * admin HIỆN TẠI được xem). Bản lưu thì người vừa bị hạ quyền vẫn đọc được
+ * tới 2 ngày, và mạng chậm thì lỗi từ chối của máy chủ tới sau bị bỏ qua.
+ * Mất mạng → `OfflineError` như mọi trang chưa có bản lưu.
+ */
+async function networkOnly<T>(run: () => Promise<T>): Promise<T> {
+  if (!isOnline()) throw new OfflineError()
+  try {
+    return await run()
+  } catch (err) {
+    if (isNetworkError(err)) throw new OfflineError()
+    throw err
+  }
+}
+
 /**
  * Bọc một backend để đọc được khi mất mạng.
  *
@@ -233,6 +267,30 @@ export function withOfflineCache(inner: SchedulerBackend): SchedulerBackend {
     deleteThemePreset: online((id) =>
       inner.deleteThemePreset(id).then(dropThemePresetCache),
     ),
+
+    // Phần của chính mình: lưu theo tài khoản như mọi thứ khác (offlineKey,
+    // xoá khi đăng xuất, giữ tối đa 2 ngày). Phạm vi "mọi người" (`null`, tab
+    // Ngân hàng của Ops) thì KHÔNG lưu xuống máy — xem networkOnly.
+    listBankAccounts: (userId) =>
+      userId === null
+        ? networkOnly(() => inner.listBankAccounts(null))
+        : cachedRead(bankCacheName('accounts', userId), () =>
+            inner.listBankAccounts(userId),
+          ),
+    listBankAccountLogs: (userId) =>
+      userId === null
+        ? networkOnly(() => inner.listBankAccountLogs(null))
+        : cachedRead(bankCacheName('logs', userId), () =>
+            inner.listBankAccountLogs(userId),
+          ),
+    saveBankAccount: online(async (userId, input) => {
+      await inner.saveBankAccount(userId, input)
+      await dropBankCache(userId)
+    }),
+    deleteBankAccount: online(async (userId) => {
+      await inner.deleteBankAccount(userId)
+      await dropBankCache(userId)
+    }),
 
     subscribe(onChange) {
       const unsubscribe = inner.subscribe(onChange)

@@ -8,14 +8,17 @@ import { NEW_HIRE_DAYS, hasLeft, tenure, todayKey, type Tenure } from '../lib/em
 import { formatDateText } from '../lib/dateText'
 import { Avatar } from '../components/Avatar'
 import { RoleBadge } from '../components/RoleBadge'
+import { BankAccountCard } from '../components/BankAccountCard'
 
 /**
  * Hồ sơ của chính mình: họ tên, email, ngày vào công ty, đang làm hay đã
- * nghỉ. Chỉ đọc — admin sửa ở trang Tài khoản.
+ * nghỉ — chỉ đọc, admin sửa ở trang Ops. Bên dưới là tài khoản ngân hàng
+ * (019), phần duy nhất người dùng tự sửa ở đây.
  *
  * Chỉ dựa vào phiên đăng nhập (my_profile() của 011/016), không dùng
  * ScheduleContext: người đã nghỉ cũng vào được trang này, mà với họ app không
- * tải dữ liệu lịch (database trả rỗng hết).
+ * tải dữ liệu lịch (database trả rỗng hết). Vì cùng lý do, người đã nghỉ
+ * không có phần ngân hàng (database không cho đọc / ghi).
  */
 export function ProfilePage() {
   const { user, refreshUser } = useAuth()
@@ -83,6 +86,8 @@ export function ProfilePage() {
           </Row>
         </dl>
       </section>
+
+      {!left && <BankAccountCard userId={user.id} />}
     </div>
   )
 }

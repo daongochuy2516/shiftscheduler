@@ -213,11 +213,11 @@ export function CommandPalette({
       { id: 'nav-mine', group: 'nav', icon: User, label: t('nav.myShifts'), keywords: 'ca cua toi my shifts', run: go('/my-shifts') },
       { id: 'nav-pending', group: 'nav', icon: Clock3, label: t('nav.pending'), keywords: 'cho xac nhan pending diem danh confirm', run: go('/pending') },
       { id: 'nav-logs', group: 'nav', icon: ScrollText, label: t('nav.actionLog'), keywords: 'nhat ky activity log logs', run: go('/logs') },
-      { id: 'nav-profile', group: 'nav', icon: IdCard, label: t('nav.profile'), keywords: 'ho so cua toi ca nhan profile about me thong tin email ngay vao nghi viec', run: go('/me') },
+      { id: 'nav-profile', group: 'nav', icon: IdCard, label: t('nav.profile'), keywords: 'ho so cua toi ca nhan profile about me thong tin email ngay vao nghi viec ngan hang bank so tai khoan stk', run: go('/me') },
       { id: 'nav-status', group: 'nav', icon: Network, label: t('nav.status'), keywords: 'trang thai status ket noi connection', run: go('/status') },
       { id: 'nav-help', group: 'help', icon: BookOpen, label: t('nav.help'), keywords: 'huong dan help docs tai lieu guide cach dung', run: go('/help') },
       ...(isAdmin
-        ? [{ id: 'nav-accounts', group: 'nav' as const, icon: UserCog, label: t('nav.accounts'), keywords: 'tai khoan accounts users nguoi dung an hien', run: go('/accounts') }]
+        ? [{ id: 'nav-ops', group: 'nav' as const, icon: UserCog, label: t('nav.ops'), keywords: 'ops tai khoan accounts users nguoi dung an hien ngan hang bank so tai khoan', run: go('/ops') }]
         : []),
       {
         id: 'act-claim', group: 'action', icon: Layers, label: t('newShift.fromTemplate'), keywords: 'nhan ca mau claim template tao ca new shift',

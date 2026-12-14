@@ -3,6 +3,9 @@ import type {
   ActionLogPage,
   ActionLogQuery,
   AssignmentInput,
+  BankAccount,
+  BankAccountInput,
+  BankAccountLog,
   Location,
   LocationInput,
   Profile,
@@ -210,6 +213,31 @@ export interface SchedulerBackend {
   createThemePreset(input: ThemePresetInput): Promise<ThemePreset>
   updateThemePreset(id: UUID, input: ThemePresetInput): Promise<void>
   deleteThemePreset(id: UUID): Promise<void>
+
+  // ---- tài khoản ngân hàng (019) ----
+
+  /**
+   * Tài khoản ngân hàng mà người đang đăng nhập được xem: của chính mình, và
+   * của mọi người nếu là admin (RLS quyết định, không phải giao diện).
+   * `userId` = chỉ của người đó; `null` = mọi dòng được xem. `null` khi 019
+   * chưa chạy.
+   */
+  listBankAccounts(userId: UUID | null): Promise<BankAccount[] | null>
+
+  /**
+   * Nhật ký riêng của tài khoản ngân hàng, mới trước, tối đa `BANK_LOG_LIMIT`
+   * dòng — cùng luật xem như `listBankAccounts`. `null` khi 019 chưa chạy.
+   */
+  listBankAccountLogs(userId: UUID | null): Promise<BankAccountLog[] | null>
+
+  /**
+   * Thêm / sửa tài khoản ngân hàng của `userId`. Chỉ được khi `userId` là
+   * chính người đang đăng nhập — kể cả admin cũng bị từ chối với người khác
+   * (`BANK_OWNER_ONLY_MESSAGE`). Database ghi nhật ký riêng.
+   */
+  saveBankAccount(userId: UUID, input: BankAccountInput): Promise<void>
+  /** Xoá tài khoản ngân hàng của chính mình; luật như `saveBankAccount`. */
+  deleteBankAccount(userId: UUID): Promise<void>
 
   /**
    * Calls `onChange` whenever shifts or assignments change elsewhere.

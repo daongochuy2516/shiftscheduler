@@ -5,6 +5,9 @@ import type {
   ActionLogPage,
   ActionLogQuery,
   AssignmentInput,
+  BankAccount,
+  BankAccountInput,
+  BankAccountLog,
   Location,
   LocationInput,
   Profile,
@@ -22,6 +25,11 @@ import type {
   UUID,
 } from '../types'
 import { CLAIM_NEEDS_LOCATION_MESSAGE } from '../lib/attendance'
+import {
+  BANK_LOG_LIMIT,
+  BANK_OWNER_ONLY_MESSAGE,
+  normalizeBankInput,
+} from '../lib/bank'
 import { getSupabase } from '../lib/supabaseClient'
 import { normalizeTime } from '../lib/time'
 import {
@@ -167,6 +175,27 @@ function themePresetRow(input: ThemePresetInput, glass: boolean) {
     buttons: input.buttons,
     // `=== true`: giao diện lưu trên máy từ trước 018 không có trường này.
     ...(glass ? { glass: input.glass === true } : {}),
+  }
+}
+
+/**
+ * Cột của tài khoản ngân hàng / nhật ký riêng (019). Liệt kê thay vì `*`:
+ * bảng thêm cột sau này thì không tự lọt vào dữ liệu trả về.
+ */
+const BANK_ACCOUNT_COLUMNS =
+  'user_id, bank_name, account_number, created_at, updated_at'
+const BANK_LOG_COLUMNS =
+  'id, user_id, actor_id, action, old_bank_name, old_account_number, new_bank_name, new_account_number, created_at'
+
+/**
+ * Chỉ ghi tài khoản ngân hàng của chính mình. Database chặn thật (RLS +
+ * trigger 019); xét ở đây trước để xoá của người khác báo lỗi rõ thay vì
+ * "0 dòng" im lặng (RLS lọc mất dòng), và để bản mock nói cùng một câu.
+ */
+async function assertBankOwner(userId: UUID) {
+  const { data } = await getSupabase().auth.getSession()
+  if (data.session?.user.id !== userId) {
+    throw new Error(BANK_OWNER_ONLY_MESSAGE)
   }
 }
 
@@ -630,6 +659,81 @@ export const supabaseBackend: SchedulerBackend = {
       .delete()
       .eq('id', id)
     if (error) fail('Không xoá được giao diện', error)
+  },
+
+  // ---- tài khoản ngân hàng (019) ----
+
+  async listBankAccounts(userId: UUID | null): Promise<BankAccount[] | null> {
+    // RLS chỉ trả của mình, hoặc của mọi người khi là admin.
+    let q = getSupabase()
+      .from('bank_accounts')
+      .select(BANK_ACCOUNT_COLUMNS)
+      .order('user_id')
+    if (userId) q = q.eq('user_id', userId)
+    const { data, error } = await q
+    if (error) {
+      // Chưa chạy 019: giao diện hiện thông báo vàng.
+      if (isMissingTable(error)) return null
+      fail('Không tải được tài khoản ngân hàng', error)
+    }
+    return (data ?? []) as BankAccount[]
+  },
+
+  async listBankAccountLogs(userId: UUID | null): Promise<BankAccountLog[] | null> {
+    let q = getSupabase()
+      .from('bank_account_logs')
+      .select(BANK_LOG_COLUMNS)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(BANK_LOG_LIMIT)
+    if (userId) q = q.eq('user_id', userId)
+    const { data, error } = await q
+    if (error) {
+      if (isMissingTable(error)) return null
+      fail('Không tải được lịch sử tài khoản ngân hàng', error)
+    }
+    return (data ?? []) as BankAccountLog[]
+  },
+
+  async saveBankAccount(userId: UUID, input: BankAccountInput) {
+    await assertBankOwner(userId)
+    // Chép đúng hai cột client được gửi (không gửi mốc thời gian — trigger
+    // đặt). Upsert theo khoá chính user_id: chưa có thì thêm, có rồi thì sửa;
+    // trigger ghi nhật ký riêng, lưu lại đúng giá trị cũ thì không ghi.
+    const row = normalizeBankInput(input)
+    const { error } = await getSupabase()
+      .from('bank_accounts')
+      .upsert(
+        {
+          user_id: userId,
+          bank_name: row.bank_name,
+          account_number: row.account_number,
+        },
+        { onConflict: 'user_id' },
+      )
+    if (error) {
+      // Câu của trigger trả nguyên văn, trùng bản mock.
+      if (error.message === BANK_OWNER_ONLY_MESSAGE) {
+        throw new Error(BANK_OWNER_ONLY_MESSAGE)
+      }
+      fail('Không lưu được tài khoản ngân hàng', error)
+    }
+  },
+
+  async deleteBankAccount(userId: UUID) {
+    await assertBankOwner(userId)
+    // Không còn dòng nào (đã xoá ở máy khác) cũng là kết quả người dùng
+    // muốn, nên không báo lỗi.
+    const { error } = await getSupabase()
+      .from('bank_accounts')
+      .delete()
+      .eq('user_id', userId)
+    if (error) {
+      if (error.message === BANK_OWNER_ONLY_MESSAGE) {
+        throw new Error(BANK_OWNER_ONLY_MESSAGE)
+      }
+      fail('Không xoá được tài khoản ngân hàng', error)
+    }
   },
 
   async claimTemplate(

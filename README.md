@@ -11,7 +11,7 @@ Ca: Sáng, 08:00–13:00
 └── An     08:00–11:00   chờ xác nhận   Fanpage
 ```
 
-Các trang: **Lịch**, **Tất cả ca**, **Tổng kết**, **Ca của tôi**, **Chờ xác nhận**, **Nhật ký**, **Trạng thái**, **Hướng dẫn**, **Hồ sơ của tôi**, và **Tài khoản** (chỉ admin).
+Các trang: **Lịch**, **Tất cả ca**, **Tổng kết**, **Ca của tôi**, **Chờ xác nhận**, **Nhật ký**, **Trạng thái**, **Hướng dẫn**, **Hồ sơ của tôi** (kèm tài khoản ngân hàng của bạn), và **Ops** (chỉ admin: tài khoản và thông tin ngân hàng của team).
 
 Toàn bộ mã nguồn nằm trong [shift-management/](shift-management/). Mọi đường dẫn file trong tài liệu này (`src/…`, `supabase/…`, `public/…`) đều tính từ thư mục đó.
 
@@ -86,11 +86,11 @@ Chạy theo thứ tự trong **SQL Editor** của Supabase:
 | `supabase/004_template_colors.sql` | Cột `shift_templates.color` — màu cho ca mẫu |
 | `supabase/005_attendance.sql` | Chấm công: cột `profiles.role`, `shift_assignments.confirmed_at` và các trigger luật điểm danh ([mục 8b](#8b-chấm-công-và-luật-điểm-danh)) |
 | `supabase/006_shift_rules.sql` | Nhân viên chỉ thao tác phần của mình: rời ca trong 30 phút, không thêm / sửa / gỡ người khác, không sửa / xoá ca có người khác ([mục 8b](#8b-chấm-công-và-luật-điểm-danh)). Cần 005 trước; thay luật "ca tạo quá 30 phút không xoá được" của 005 |
-| `supabase/007_accounts.sql` | Trang Tài khoản: cột `profiles.displayed` (hiện / ẩn trên bảng), admin sửa được mọi tài khoản, người khác không sửa được ([mục 11](#trang-tài-khoản)). Cần 005 trước |
+| `supabase/007_accounts.sql` | Tab Tài khoản của trang Ops: cột `profiles.displayed` (hiện / ẩn trên bảng), admin sửa được mọi tài khoản, người khác không sửa được ([mục 11](#trang-ops)). Cần 005 trước |
 | `supabase/008_template_admin.sql` | Chỉ admin tạo / sửa / bật-tắt / xoá ca mẫu; nhân viên vẫn nhận ca mẫu bình thường ([mục 7](#quản-lý-ca-mẫu)). Cần 002 và 005 trước |
 | `supabase/009_server_time.sql` | Hàm `server_now()` cho đồng hồ trên thanh trên chạy theo giờ máy chủ. Chưa chạy thì đồng hồ dùng giờ máy, có chấm vàng cạnh giờ. Không cần file nào trước |
 | `supabase/010_harden_rules.sql` | Bịt các đường lách luật khi gọi thẳng Supabase API: mốc thời gian do máy chủ đặt, tới giờ điểm danh thì giờ đứng yên, điểm danh chỉ là đổi trạng thái, ca mẫu giữ giờ gốc, một người một lượt trong ca, thu quyền gọi hàm của anon ([mục 8b](#8b-chấm-công-và-luật-điểm-danh)). Cần 002, 005, 006 trước |
-| `supabase/011_accounts_private.sql` | Email và vai trò chỉ admin đọc được: nhân viên chỉ còn đọc phần danh bạ của `profiles` (id, tên, hiện / ẩn); danh sách tài khoản đầy đủ qua `list_accounts()`, máy chủ kiểm tra admin trước khi trả; `action_logs.actor_email` cũng thu lại ([mục 11](#trang-tài-khoản)). Cần 003, 005, 007 trước |
+| `supabase/011_accounts_private.sql` | Email và vai trò chỉ admin đọc được: nhân viên chỉ còn đọc phần danh bạ của `profiles` (id, tên, hiện / ẩn); danh sách tài khoản đầy đủ qua `list_accounts()`, máy chủ kiểm tra admin trước khi trả; `action_logs.actor_email` cũng thu lại ([mục 11](#trang-ops)). Cần 003, 005, 007 trước |
 | `supabase/012_locations.sql` | **Nơi trực**: bảng `locations` (chỉ admin thêm / sửa / ẩn / xoá; không xoá được nơi đang có trong ca), cột `shift_assignments.location_ids` (mỗi lượt một hoặc nhiều nơi), luật nơi trực trong trigger điểm danh, nhật ký cho nơi trực ([mục 7](#quản-lý-nơi-trực)). Chạy lại an toàn. Cần 002, 003, 005, 008, 010, 011 trước |
 | `supabase/013_merge_location_templates.sql` | **Chuyển dữ liệu một lần, riêng cho Thinkmay**: gộp 6 ca mẫu cũ *Sáng / Chiều / Tối – trực page / discord* thành 3 ca mẫu **Sáng**, **Chiều**, **Tối**; tạo nơi trực **Fanpage** và **Discord**; mỗi cặp ca page + discord cùng ngày cùng khung gộp thành một ca, người đứng cả hai thành **một lượt hai nơi trực**. Một transaction, **không ghi dòng nhật ký nào**; chạy lại khi không còn ca mẫu cũ thì không làm gì. Cần 012 trước |
 | `supabase/014_location_short_name.sql` | **Tên tắt** cho nơi trực (cột `short_name`, tối đa 10 ký tự), dùng trên khối ca ngắn ở dòng thời gian. Đặt sẵn *Page* cho Fanpage và *Dis* cho Discord (không ghi nhật ký). Cần 012 trước |
@@ -98,6 +98,8 @@ Chạy theo thứ tự trong **SQL Editor** của Supabase:
 | `supabase/016_employment.sql` | **Ngày vào làm / ngày nghỉ việc** (có ngày nghỉ thì bắt buộc là `staff`): cột `profiles.joined_on` (tài khoản cũ lấy theo ngày tạo tài khoản, chỉ ở lần chạy đầu) (chỉ admin sửa) và `profiles.left_on` — **chỉ đặt được trong Supabase** (SQL Editor / Table Editor), web không ai đổi được, kể cả admin. Từ ngày nghỉ, người đó **không đọc / ghi được bảng nào** (policy restrictive trên mọi bảng; sự kiện xoá của Realtime không còn mang nội dung dòng — các bảng về `replica identity default`) và admin đã nghỉ không còn là admin — chỉ còn xem hồ sơ của mình ([Hồ sơ của tôi](#hồ-sơ-của-tôi)). Chạy lại an toàn. Cần 011 trước |
 | `supabase/017_theme_presets.sql` | **Giao diện gradient đã lưu** ([mục 9f](#giao-diện-gradient-tuỳ-chỉnh)): bảng `theme_presets`, mỗi người chỉ đọc / ghi giao diện **của mình** (admin cũng không xem được của người khác), **tối đa 5** mỗi tài khoản — database chặn, kể cả khi gọi thẳng API hay hai lần lưu cùng lúc. Người đã nghỉ việc không đọc / ghi được (như 016). **Không ghi nhật ký** (thiết lập cá nhân, không phải dữ liệu chung). Chạy lại an toàn. Cần 016 trước |
 | `supabase/018_theme_glass.sql` | **Liquid Glass** cho giao diện đã lưu ([mục 9f](#giao-diện-gradient-tuỳ-chỉnh)): thêm cột `theme_presets.glass` (mặc định tắt). Chạy lại an toàn. Cần 017 trước |
+| `supabase/019_bank_accounts.sql` | **Tài khoản ngân hàng** ([Hồ sơ của tôi](#tài-khoản-ngân-hàng), [tab Ngân hàng](#tab-ngân-hàng)): bảng `bank_accounts` — mỗi người một tài khoản, **chỉ hai thông tin**: tên ngân hàng và số tài khoản (6–20 chữ số). **Xem**: chính chủ và admin; nhân viên không xem được của nhau. **Sửa / xoá**: **chỉ chính chủ — kể cả admin cũng không sửa được của người khác** (RLS + trigger, gọi thẳng API cũng bị từ chối). Mọi lần thêm / sửa / xoá ghi vào **nhật ký riêng** `bank_account_logs` (giá trị cũ và mới), **không** vào Nhật ký chung (ai cũng đọc được bảng đó); nhật ký riêng cùng luật xem, không ai sửa / xoá được. Người đã nghỉ việc không đọc / ghi được (như 016); admin vẫn xem được tài khoản của họ. Chạy lại an toàn. Cần 016 trước |
+| `supabase/020_bank_list.sql` | **Danh sách ngân hàng** ([Tài khoản ngân hàng](#tài-khoản-ngân-hàng)): database chỉ nhận tên ngân hàng có trong danh sách 78 ngân hàng / ví của VietQR (NAPAS) — không gõ tự do, kể cả gọi thẳng API. Kiểm cả bảng ngay khi chạy: còn dòng nào có tên ngoài danh sách (gõ tay trước đó) thì file báo lỗi và không đổi gì — chọn lại ngân hàng cho dòng đó (hoặc xoá) rồi chạy lại. Chạy lại an toàn. Cần 019 trước |
 
 Các file từ 002 trở đi là **tuỳ chọn** — chưa chạy thì ứng dụng **vẫn chạy bình thường**, chỉ thiếu tính năng tương ứng:
 
@@ -107,18 +109,20 @@ Các file từ 002 trở đi là **tuỳ chọn** — chưa chạy thì ứng d�
 | 003 | Trang Nhật ký hiện thông báo vàng, không có dòng nào |
 | 004 | Ca mẫu không có màu riêng (cột `color` đọc về là `null`) |
 | 005 | Không có luật chấm công nào: ai cũng xác nhận được mọi ca như trước, vai trò không tồn tại |
-| 007 | Trang Tài khoản hiện thông báo vàng và không sửa được gì; cột `displayed` chưa có nên không ai bị ẩn |
+| 007 | Tab Tài khoản của trang Ops hiện thông báo vàng và không sửa được gì; cột `displayed` chưa có nên không ai bị ẩn |
 | 008 | Nhân viên vẫn tạo / sửa được ca mẫu như trước |
 | 009 | Đồng hồ trên thanh trên dùng giờ máy, có chấm vàng cạnh giờ |
 | 010 | Giao diện vẫn khoá như mô tả, nhưng nhân viên gọi thẳng API lách được: tự đặt `created_at` để rời ca lúc nào cũng được, sửa giờ lượt chưa điểm danh để điểm danh trễ, thêm mình hai lần vào một ca |
-| 011 | Trang Tài khoản hiện thông báo vàng, không hiện tài khoản nào. Nhân viên gọi thẳng API vẫn đọc được email và vai trò của mọi người trong `profiles`, và email người thao tác trong nhật ký |
+| 011 | Trang Ops hiện thông báo vàng, không hiện tài khoản nào. Nhân viên gọi thẳng API vẫn đọc được email và vai trò của mọi người trong `profiles`, và email người thao tác trong nhật ký |
 | 012 | Không có nơi trực: hộp nhận ca không hỏi nơi trực, form ca không có ô chọn, *Quản lý nơi trực* báo chưa cài đặt |
 | 013 | Ca mẫu và ca cũ giữ nguyên như trước (6 ca mẫu, mỗi khung hai ca song song) |
 | 014 | Không có ô *Tên tắt*: chỗ chật dùng 3 chữ đầu của tên ("Fan", "Dis") |
 | 015 | Luật "nhận ca phải có nơi trực" chỉ có ở giao diện (hộp nhận ca, form ca); gọi thẳng API vẫn nhận ca không nơi trực được |
-| 016 | Hồ sơ ghi *Chưa cập nhật* ở ngày vào và ai cũng *Đang làm việc*; trang Tài khoản hiện thông báo vàng thay cho ô ngày vào / ngày nghỉ |
+| 016 | Hồ sơ ghi *Chưa cập nhật* ở ngày vào và ai cũng *Đang làm việc*; tab Tài khoản của trang Ops hiện thông báo vàng thay cho ô ngày vào / ngày nghỉ |
 | 017 | Ngăn Giao diện hiện thông báo vàng thay cho phần *Đã lưu*, không có nút Áp dụng / Tạo mới; bốn chế độ có sẵn (Hệ thống / Sáng / Tối / Tối OLED) và xem thử mẫu vẫn dùng được |
 | 018 | Form giao diện không có ô *Liquid Glass*; mọi giao diện đã lưu là mặt phẳng đặc như trước. Chạy 018 khi app đang mở thì tải lại trang để ô này hiện |
+| 019 | Phần **Tài khoản ngân hàng** ở Hồ sơ của tôi và tab **Ngân hàng** ở trang Ops hiện thông báo vàng, không lưu được gì |
+| 020 | Web vẫn chỉ cho chọn ngân hàng trong danh sách, nhưng database chưa chặn: gọi thẳng API vẫn lưu được tên tuỳ ý |
 
 > **Thứ tự triển khai nơi trực**: chạy `012_locations.sql` → `013_merge_location_templates.sql` trong SQL Editor, **rồi** mới deploy bản web mới. Bản web mới chạy được cả khi chưa chạy 012 (ẩn mọi thứ về nơi trực). Bản web cũ vẫn đọc được sau 013, nhưng nhận ca theo ca mẫu cũ sẽ lỗi vì mẫu đó đã bị xoá.
 
@@ -130,7 +134,7 @@ Không có `.env` thì ứng dụng tự chuyển sang dữ liệu mẫu trong `
 
 ### Thử luật database: tắt khoá giao diện
 
-Mở DevTools → Console, gõ `localStorage.bypassuirestrict = 'true'` rồi tải lại trang. Giao diện bỏ mọi khoá theo vai trò như thể bạn là admin, kể cả khi đang là `staff`: ô bị xám mở ra, nút Xoá / Xác nhận / Thêm người khác hiện lại, ô chọn trạng thái dùng được, menu quản lý ca mẫu, dòng **Tài khoản** trong nút lưới và mục *Dành cho admin* trong Hướng dẫn hiện ra. Riêng danh sách tài khoản do máy chủ quyết định có trả hay không, nên mở trang Tài khoản vẫn bị báo *Bạn không có quyền truy cập trang này*. Header có dải băng hồng nhắc đang bật.
+Mở DevTools → Console, gõ `localStorage.bypassuirestrict = 'true'` rồi tải lại trang. Giao diện bỏ mọi khoá theo vai trò như thể bạn là admin, kể cả khi đang là `staff`: ô bị xám mở ra, nút Xoá / Xác nhận / Thêm người khác hiện lại, ô chọn trạng thái dùng được, menu quản lý ca mẫu, dòng **Ops** trong nút lưới và mục *Dành cho admin* trong Hướng dẫn hiện ra. Riêng danh sách tài khoản do máy chủ quyết định có trả hay không, nên mở trang Ops vẫn bị báo *Trang này dành cho admin*. Header có dải băng hồng nhắc đang bật.
 
 Chỉ giao diện bỏ khoá. Database vẫn xét vai trò thật, nên bấm thao tác không được phép thì máy chủ từ chối và câu từ chối hiện ở [thông báo](#9c-thông-báo) — đúng cách để thử RLS / trigger mà không phải gọi API tay. Ở chế độ dữ liệu mẫu, bản mock cũng chặn theo vai trò thật y như database. Tắt: `localStorage.removeItem('bypassuirestrict')` rồi tải lại.
 
@@ -201,8 +205,8 @@ Thanh trên cùng có mặt ở mọi trang:
 | **Nhật ký** | Nhật ký thao tác, chỉ đọc ([mục 9b](#9b-nhật-ký-thao-tác)) |
 | Đồng hồ | Giờ phút giây và ngày tháng năm, chạy theo **giờ máy chủ** — đồng hồ mà luật điểm danh dùng. **Bấm** vào đồng hồ (rê chuột không bật gì) để mở bảng giống đồng hồ taskbar của Windows: giờ to, ngày đầy đủ kèm thứ, và **lịch tháng** — `‹ ›` đổi tháng, bấm tên tháng để chọn nhanh tháng rồi năm, bấm một ngày là mở trang Lịch của ngày đó. Ô **tô tím đặc** là ngày đang xem (ngày trên đường dẫn của trang Lịch / Tổng kết — mở lại bảng sau khi bấm là thấy ngay ngày vừa chọn, lịch mở đúng tháng đó); trang không có ngày thì tô hôm nay. Hôm nay, nếu khác ngày đang xem, có viền tím. Bấm đồng hồ lần nữa, bấm ra ngoài hoặc **Esc** để đóng. Có chấm vàng cạnh giờ nghĩa là chưa lấy được giờ máy chủ, đang hiện giờ máy |
 | **Tạo ca** (nút xanh) | Xổ menu hai lựa chọn: **Nhận ca mẫu** (chọn một mẫu trong danh sách rồi chọn ngày) hoặc **Tạo ca thủ công** (form tạo ca, mặc định ngày đang xem ở Lịch / Tổng kết, các trang khác là **hôm nay**) |
-| Avatar + tên | Tài khoản đang đăng nhập, kèm nhãn vai trò **Admin** / **Staff** (giống nhau ở cả hai ngôn ngữ) và email. Tên lấy từ danh sách nhân viên nên admin vừa đổi tên bạn ở trang Tài khoản thì thanh trên đổi theo ngay. Dưới 768px chỉ còn avatar |
-| ⋮⋮⋮ (nút lưới, ngoài cùng bên phải) | Mở menu dạng danh sách, chia nhóm bằng đường kẻ: **Hồ sơ của tôi** ([mục 3](#hồ-sơ-của-tôi)), **Tài khoản** (chỉ admin thấy — sửa tên hiển thị, hiện / ẩn người trên bảng, [mục 11](#trang-tài-khoản)), **Trạng thái** ([mục 9e](#9e-trang-trạng-thái)), **Hướng dẫn** ([mục 9d](#9d-hướng-dẫn-và-bài-từng-bước)) · **Thông báo** ([mục 9c](#9c-thông-báo)), **Giao diện** (giá trị hiện tại ở cuối dòng — đang dùng giao diện gradient thì là tên của nó; bấm để đổi Hệ thống → Sáng → Tối → Tối OLED, [mục 9f](#9f-giao-diện-sáng--tối-và-chữ-bôi-đen)), **Giao diện tuỳ chỉnh…** (mở ngăn Giao diện, [mục 9f](#giao-diện-gradient-tuỳ-chỉnh)), **Ngôn ngữ** (bấm để đổi tiếng Việt ↔ tiếng Anh) · **Cài ứng dụng** (khi trình duyệt cài được), **Copy link** (cuối dòng ghi phím tắt), **Đổi mật khẩu** · **Đăng xuất** (xám như các dòng khác, đỏ khi rê chuột). Dòng cuối nhắc phím tắt *Quick Search* (Ctrl + K). Bấm Giao diện hay Ngôn ngữ thì menu giữ nguyên để bấm tiếp; các dòng còn lại đóng menu |
+| Avatar + tên | Tài khoản đang đăng nhập, kèm nhãn vai trò **Admin** / **Staff** (giống nhau ở cả hai ngôn ngữ) và email. Tên lấy từ danh sách nhân viên nên admin vừa đổi tên bạn ở trang Ops thì thanh trên đổi theo ngay. Dưới 768px chỉ còn avatar |
+| ⋮⋮⋮ (nút lưới, ngoài cùng bên phải) | Mở menu dạng danh sách, chia nhóm bằng đường kẻ: **Hồ sơ của tôi** ([mục 3](#hồ-sơ-của-tôi)), **Ops** (chỉ admin thấy — tab Tài khoản: sửa tên hiển thị, hiện / ẩn người trên bảng; tab Ngân hàng: thông tin ngân hàng của team, [mục 11](#trang-ops)), **Trạng thái** ([mục 9e](#9e-trang-trạng-thái)), **Hướng dẫn** ([mục 9d](#9d-hướng-dẫn-và-bài-từng-bước)) · **Thông báo** ([mục 9c](#9c-thông-báo)), **Giao diện** (giá trị hiện tại ở cuối dòng — đang dùng giao diện gradient thì là tên của nó; bấm để đổi Hệ thống → Sáng → Tối → Tối OLED, [mục 9f](#9f-giao-diện-sáng--tối-và-chữ-bôi-đen)), **Giao diện tuỳ chỉnh…** (mở ngăn Giao diện, [mục 9f](#giao-diện-gradient-tuỳ-chỉnh)), **Ngôn ngữ** (bấm để đổi tiếng Việt ↔ tiếng Anh) · **Cài ứng dụng** (khi trình duyệt cài được), **Copy link** (cuối dòng ghi phím tắt), **Đổi mật khẩu** · **Đăng xuất** (xám như các dòng khác, đỏ khi rê chuột). Dòng cuối nhắc phím tắt *Quick Search* (Ctrl + K). Bấm Giao diện hay Ngôn ngữ thì menu giữ nguyên để bấm tiếp; các dòng còn lại đóng menu |
 
 Cuối trang (chỉ PC) có một dòng chào theo buổi — sáng / trưa / chiều / tối — kèm tên bạn.
 
@@ -215,21 +219,55 @@ Thanh trên chỉ còn logo, nút chuông 🔔 và avatar; phần điều hướ
 | **Thanh dưới** | Bốn trang dùng nhiều nhất: **Lịch**, **Tất cả ca**, **Ca của tôi**, **Chờ xác nhận**. Trang đang mở có gạch trên màu indigo; số lượt chờ của bạn hiện trên icon (từ 10 trở lên ghi `9+`) |
 | **Nút tròn** góc dưới phải | Mở bảng **Tạo ca**: *Nhận ca mẫu*, *Tạo ca thủ công* (ngày = ngày đang xem), và *Quản lý ca mẫu* với admin |
 | **Chuông 🔔** | Mở ngăn thông báo |
-| **Avatar** | Mở bảng tài khoản: tên, nhãn vai trò, email và lời chào ở đầu, rồi các mục chia nhóm bằng đường kẻ theo đúng thứ tự menu nút lưới trên PC — **Hồ sơ của tôi**, **Tài khoản** (admin), **Tổng kết**, **Nhật ký**, **Trạng thái**, **Hướng dẫn** · **Giao diện** (bấm để đổi, giá trị đang dùng ghi bên phải), **Giao diện tuỳ chỉnh…**, **Ngôn ngữ** (như Giao diện) · **Cài ứng dụng** (khi trình duyệt cài được), **Copy link**, **Đổi mật khẩu** · **Đăng xuất** (bấm hai lần) · **Quick Search** ở đáy. Thông báo không nằm ở đây: điện thoại có nút chuông riêng trên header |
+| **Avatar** | Mở bảng tài khoản: tên, nhãn vai trò, email và lời chào ở đầu, rồi các mục chia nhóm bằng đường kẻ theo đúng thứ tự menu nút lưới trên PC — **Hồ sơ của tôi**, **Ops** (admin), **Tổng kết**, **Nhật ký**, **Trạng thái**, **Hướng dẫn** · **Giao diện** (bấm để đổi, giá trị đang dùng ghi bên phải), **Giao diện tuỳ chỉnh…**, **Ngôn ngữ** (như Giao diện) · **Cài ứng dụng** (khi trình duyệt cài được), **Copy link**, **Đổi mật khẩu** · **Đăng xuất** (bấm hai lần) · **Quick Search** ở đáy. Thông báo không nằm ở đây: điện thoại có nút chuông riêng trên header |
 
 Nút bấm trên điện thoại cao tối thiểu 44px; hộp thoại mở dạng bảng trượt từ đáy lên (*bottom sheet*). Từ 640px trở lên giao diện PC không đổi.
 
 ### Hồ sơ của tôi
 
-`/me` — mở từ nút lưới (điện thoại: bấm avatar) hoặc Quick Search. Chỉ đọc, chỉ của chính bạn:
+`/me` — mở từ nút lưới (điện thoại: bấm avatar) hoặc Quick Search. Chỉ của chính bạn. Phần thông tin tài khoản chỉ đọc; phần [Tài khoản ngân hàng](#tài-khoản-ngân-hàng) bên dưới thì bạn tự sửa:
 
 | Dòng | Nội dung |
 | --- | --- |
-| Tên hiển thị, Email | Theo tài khoản; admin đổi tên ở trang Tài khoản |
+| Tên hiển thị, Email | Theo tài khoản; admin đổi tên ở trang Ops |
 | Ngày vào | Ngày dạng `dd/MM/yyyy` kèm thời gian đã làm (*Đã làm 1 năm 3 tháng*; đã nghỉ thì *Làm tổng cộng …* tính tới ngày nghỉ). Vào chưa tới 30 ngày có nhãn **Mới**. Admin chưa đặt thì ghi *Chưa cập nhật* |
 | Trạng thái | **Đang làm việc** (chấm xanh) · **Đang làm việc · nghỉ từ …** khi ngày nghỉ còn ở tương lai (chấm vàng) · **Đã nghỉ từ …** (chấm xám) |
 
-Ngày vào do admin sửa ([Trang Tài khoản](#trang-tài-khoản)); ngày nghỉ chỉ đặt trong Supabase ([mục 11](#đặt-ngày-nghỉ-việc)). Ứng dụng đọc lại hồ sơ mỗi lần mở trang, mỗi khi bạn quay lại tab và mỗi 2 phút, nên thay đổi hiện ra mà không phải đăng nhập lại.
+Ngày vào do admin sửa ([Trang Ops](#trang-ops)); ngày nghỉ chỉ đặt trong Supabase ([mục 11](#đặt-ngày-nghỉ-việc)). Ứng dụng đọc lại hồ sơ mỗi lần mở trang, mỗi khi bạn quay lại tab và mỗi 2 phút, nên thay đổi hiện ra mà không phải đăng nhập lại.
+
+#### Tài khoản ngân hàng
+
+Thẻ **Tài khoản ngân hàng** dưới hồ sơ (cần `supabase/019_bank_accounts.sql`; chưa chạy thì thẻ hiện thông báo vàng). Chỉ lưu **hai thông tin**: **Ngân hàng** (chọn trong danh sách, xem dưới) và **Số tài khoản** (chỉ chữ số, 6–20 số — dấu cách, chấm, gạch khi dán vào được tự bỏ).
+
+| Việc | Cách làm |
+| --- | --- |
+| Thêm | Chưa có thì thẻ ghi *Chưa có* kèm nút **Thêm tài khoản ngân hàng** → chọn ngân hàng, điền số → **Lưu** |
+| Sửa | Nút **Sửa** ở đầu thẻ → sửa → **Lưu** (hoặc **Huỷ**) |
+| Xoá | **Sửa** → nút **Xoá** ở góc trái chân form — bấm **hai lần** (lần đầu nút đổi thành *Bấm lần nữa để xoá*, như Đăng xuất) |
+| Copy số tài khoản | Nút copy cạnh số; nút đổi thành dấu ✓ trong giây lát |
+| Nhận chuyển khoản bằng QR | Mã **VietQR** hiện sẵn bên phải thông tin (điện thoại: dưới thông tin, to hơn) — người chuyển quét bằng app ngân hàng bất kỳ, tự nhập số tiền |
+| Phóng to mã QR | Bấm vào mã → mã **bay từ chỗ mã nhỏ** ra giữa màn hình (đóng thì bay về) (khung VietQR có logo NAPAS 247 + logo ngân hàng, chân ảnh ghi *Số TK* đầy đủ và tên đầy đủ của ngân hàng), trang phía sau tối và mờ đi. Đóng: **Esc** hoặc bấm ra ngoài mã. Cũng bấm được ở tab Ngân hàng của Ops |
+
+**Mã QR**: mã VietQR tĩnh (chỉ ngân hàng + số tài khoản, không số tiền, không nội dung), có ở thẻ này và ở [tab Ngân hàng](#tab-ngân-hàng) của Ops. Ảnh lấy từ [SePay](https://qr.sepay.vn/) (có logo VietQR ở giữa); SePay lỗi, chậm quá 8 giây, mất mạng, số dài hơn 19 chữ số, hay ngân hàng SePay không hỗ trợ (CAKE, Ubank, Timo, KBank, ZaloPay, ví điện tử…) thì app **tự dựng mã ngay trên máy** — cùng thông tin chuyển khoản, chỉ không có logo; mất mạng vẫn hiện được. Lấy ảnh từ SePay nghĩa là ngân hàng + số tài khoản được gửi tới máy chủ của SePay (không kèm tên, email hay đường dẫn trang). Ảnh mã **của chính bạn** (cả bản nhỏ lẫn bản phóng to) được lưu trên máy sau lần tải đầu: lần sau mở, nếu ngân hàng + số tài khoản vẫn khớp thì lấy ảnh đã lưu, không tải lại; đổi tài khoản thì tải ảnh mới và bỏ ảnh cũ. Ảnh lưu theo từng người, xoá khi đăng xuất hay đổi tài khoản. Mã của người khác ở tab Ngân hàng của Ops không bao giờ được lưu. Tên ngân hàng gõ tay cũ (không có trong danh sách) thì không có mã.
+
+**Chọn ngân hàng**: ô **Ngân hàng** vừa là ô gõ vừa là danh sách — **không gõ tự do được**, chỉ chọn trong danh sách 78 ngân hàng / ví nhận chuyển khoản của VietQR (NAPAS; ngân hàng phổ biến đứng đầu). Mỗi dòng có tên ngắn, mã (VCB, TCB, MB…) và tên đầy đủ.
+
+| Muốn | Làm |
+| --- | --- |
+| Tìm nhanh | Gõ vào ô — tìm không dấu, theo tên ngắn (`vietcom`), mã (`vcb`, `tcb`), tên đầy đủ (`ngoai thuong`, `quan doi`) hay tên cũ (`lienviet` → LPBank, `oceanbank` → MBV, `donga` → Vikki). Gõ liền hay cách đều được (`vp bank` = `vpbank`) |
+| Xem cả danh sách | Bấm vào ô hoặc mũi tên bên phải |
+| Chọn | Bấm vào dòng, hoặc ↑ ↓ rồi **Enter** |
+| Bỏ chữ đang gõ | **Esc**, hoặc bấm ra ngoài — ô trở về ngân hàng đang chọn (chữ gõ dở không bao giờ được lưu) |
+
+Tên ngân hàng **gõ tay trước khi có danh sách** (chỉ có được khi database chưa chạy `020_bank_list.sql`) vẫn hiện nguyên, kèm dòng *Không có trong danh sách ngân hàng*. Bấm **Sửa**: nếu tên cũ khớp hẳn một ngân hàng (`MB Bank` → MBBank) thì ô được điền sẵn, không thì để trống — kèm lời nhắc chọn lại; lần lưu đó ghi vào lịch sử như mọi lần sửa. Database chặn tên ngoài danh sách từ `020_bank_list.sql`, kể cả dòng đã có (020 không chạy được khi còn dòng như vậy).
+
+Sai thì dòng đỏ dưới ô (*Chọn ngân hàng*, *Từ 6 đến 20 chữ số*) và không lưu. Kết quả lưu / xoá báo bằng [thông báo](#9c-thông-báo) — thông báo **không chứa số tài khoản** (thông báo được lưu lại trên máy).
+
+**Ai xem, ai sửa**: chỉ **bạn** và **admin** xem được (admin xem ở [tab Ngân hàng](#tab-ngân-hàng) của trang Ops); đồng nghiệp không xem được của nhau. **Chỉ bạn sửa / xoá được** — admin cũng không có quyền sửa thông tin ngân hàng của người khác. Database chặn thật (019), gọi thẳng Supabase API cũng bị từ chối với *Chỉ chủ tài khoản mới sửa được thông tin ngân hàng của mình.*
+
+**Lịch sử thay đổi** (dòng cuối thẻ, **gập sẵn** — bấm *Lịch sử thay đổi (n)* để mở / gập; đang mở thì link có `bankLog=1`; đang sửa thì dòng này ẩn): mỗi lần thêm / sửa / xoá là một dòng — nhãn *Thêm* / *Sửa* / *Xoá*, thời điểm `dd/MM/yyyy HH:mm`, giá trị cũ → mới. Đây là **nhật ký riêng** của phần ngân hàng, không nằm trong trang [Nhật ký](#9b-nhật-ký-thao-tác) (trang đó ai cũng đọc được). Chỉ bạn và admin xem được; không ai sửa hay xoá được dòng nào. Lưu lại đúng thông tin cũ thì không thêm dòng. Hiện tối đa 200 thay đổi gần nhất.
+
+Người đã nghỉ việc không còn thẻ này (database không cho họ đọc / ghi); admin vẫn xem được thông tin ngân hàng của họ.
 
 **Người đã nghỉ việc** (từ ngày nghỉ trở đi) vẫn đăng nhập được nhưng cả ứng dụng chỉ còn trang này: thanh trên chỉ có tên ứng dụng, **Đổi mật khẩu** (điện thoại: biểu tượng chìa khoá) và **Đăng xuất**, đầu trang có hộp *Tài khoản làm việc đã ngừng hoạt động* kèm lời cảm ơn, mọi đường dẫn khác đưa về `/me`. Tới ngày nghỉ thì tab đang mở cũng tự chuyển sang trang này (chậm nhất khoảng 2 phút sau khi ngày nghỉ được đặt), và lịch lưu offline cùng thông báo trên máy bị xoá. Database chặn thật: người đã nghỉ gọi thẳng API cũng đọc về rỗng và không ghi được gì (016). Riêng khi mở app lúc **mất mạng** bằng hồ sơ lưu từ trước khi bị đặt ngày nghỉ, máy chưa biết người đó đã nghỉ nên vẫn hiện lịch lưu trên máy (tối đa 2 ngày, chỉ xem) cho tới khi có mạng lại.
 
@@ -674,7 +712,7 @@ Dưới các ô là một dòng nhắc luật ghi nhận ở trên.
 
 Chung cho mọi chế độ:
 
-- Ô tích **Hiện cả nhân viên không có ca** (điện thoại: *Hiện tất cả*) hiện thêm những người không có lượt nào trong khoảng; mặc định ẩn để bảng không đầy dòng rỗng. Người đang bị **ẩn** (tài khoản quản lý, xem [Trang Tài khoản](#trang-tài-khoản)) chỉ hiện khi họ có công thật.
+- Ô tích **Hiện cả nhân viên không có ca** (điện thoại: *Hiện tất cả*) hiện thêm những người không có lượt nào trong khoảng; mặc định ẩn để bảng không đầy dòng rỗng. Người đang bị **ẩn** (tài khoản quản lý, xem [Trang Ops](#trang-ops)) chỉ hiện khi họ có công thật.
 - Bấm một ca (khối trên lịch tuần, hay khối trong bảng tuần trên điện thoại) mở form sửa ca như trang Lịch. Ô của chế độ Tháng chỉ là tổng giờ nhiều ca nên không bấm được — sang Tuần để mở từng ca.
 - Chưa có tài khoản nhân viên nào thì bảng báo *Chưa có tài khoản nhân viên*; có tài khoản mà khoảng này chưa ghi nhận được ca nào thì báo *Chưa ghi nhận được ca nào trong khoảng này.*
 
@@ -704,6 +742,8 @@ Mỗi dòng gồm thời điểm, người thực hiện, hành động, loại 
 Dòng nói về một ca (loại đối tượng **Ca** hoặc **Phân công**, trừ dòng *Xoá ca*) có thêm nút **Thông tin ca**: mở form sửa của chính ca đó, giống bấm **Sửa** ở trang Tất cả ca. Dòng về một người trong ca thì người đó được tô sáng trong form. Form có địa chỉ riêng như mọi nơi khác (`shift=…&assignment=…`, [mục 6](#form-ca-nằm-trên-đường-dẫn)), Back là đóng. Form hiện ca **như bây giờ**, không phải như lúc ghi dòng nhật ký — muốn xem bản lúc đó thì dùng **Chi tiết**. Ca đã bị xoá sau đó — kể cả ca bị `013_merge_location_templates.sql` gộp vào ca khác cùng ngày cùng khung — thì nút đổi thành *Ca đã bị xoá*; người trong ca bị gộp vẫn còn ở ca được giữ lại, mở từ Lịch.
 
 Giao diện gradient đã lưu (017) là **ngoại lệ có chủ ý**: không vào nhật ký. Đó là thiết lập riêng của từng người, không ai khác đọc được, và kéo thanh trượt rồi lưu vài lần sẽ làm đầy nhật ký mà không giúp gì cho việc kiểm tra ca.
+
+Tài khoản ngân hàng (019) cũng **không** vào Nhật ký chung, vì ai đăng nhập cũng đọc được Nhật ký. Mỗi lần thêm / sửa / xoá được ghi vào một nhật ký riêng: chủ tài khoản xem phần của mình ở **Hồ sơ của tôi**, admin xem của mọi người ở **Ops → Ngân hàng** (xem [Tài khoản ngân hàng](#tài-khoản-ngân-hàng)).
 
 ### Một thao tác = một dòng
 
@@ -984,7 +1024,10 @@ Với người sửa mã:
 | `/status` | Trạng thái hệ thống |
 | `/help` | Hướng dẫn và các bài từng bước |
 | `/me` | Hồ sơ của tôi (người đã nghỉ việc mở link nào cũng về đây) |
-| `/accounts` | Tài khoản (chỉ admin; người khác bị đưa về `/`) |
+| `/ops` | Ops, tab Tài khoản (chỉ admin; người khác thấy *Trang này dành cho admin*) |
+| `/ops?tab=bank` | Ops, tab Ngân hàng (chỉ admin) |
+| `/ops?tab=bank-log` | Ops, tab Lịch sử ngân hàng (chỉ admin) |
+| `/accounts` | Link cũ — tự chuyển sang `/ops` |
 | `/login` | Đăng nhập |
 | `/login?forgot=1` | Đăng nhập, hộp *Quên mật khẩu* đang mở |
 
@@ -1003,7 +1046,9 @@ Chưa đăng nhập mà mở link thì sau khi đăng nhập được đưa về
 | Nhật ký | `from`, `to`, `staff` (lặp lại được), `action`, `entity`, `q`, `page` (từ 2), `log` (id dòng đang mở Chi tiết, lặp lại được), `detail=advanced` (kiểu xem Nâng cao của Chi tiết; chỉ có khi đang mở ít nhất một dòng) |
 | Hướng dẫn | `q` (chữ tìm), `section` (id mục vừa nhảy tới qua mục lục — mở link là cuộn tới đó) |
 | Đăng nhập | `forgot=1` (hộp Quên mật khẩu) |
-| Ca của tôi, Trạng thái, Tài khoản, Hồ sơ của tôi | Không có tham số riêng |
+| Ops | `tab` (`bank` = tab Ngân hàng, `bank-log` = tab Lịch sử ngân hàng; Tài khoản là mặc định) |
+| Hồ sơ của tôi | `bankLog=1` (đang mở Lịch sử thay đổi của tài khoản ngân hàng) |
+| Ca của tôi, Trạng thái | Không có tham số riêng |
 
 **Tham số hộp thoại** — dùng được ở mọi trang (trừ Đăng nhập), nằm cạnh tham số của trang:
 
@@ -1072,7 +1117,7 @@ Bấm **Ctrl + K** ở bất cứ trang nào (trên điện thoại: bấm avata
 
 | Gõ | Được |
 | --- | --- |
-| Tên trang: *lịch tuần*, *tổng kết*, *nhật ký*… | Đi tới trang đó (Lịch ngày / tuần / tháng, Tất cả ca, Tổng kết, Ca của tôi, Chờ xác nhận, Nhật ký, Trạng thái, Hướng dẫn, Tài khoản với admin) |
+| Tên trang: *lịch tuần*, *tổng kết*, *nhật ký*… | Đi tới trang đó (Lịch ngày / tuần / tháng, Tất cả ca, Tổng kết, Ca của tôi, Chờ xác nhận, Nhật ký, Trạng thái, Hướng dẫn, Ops với admin) |
 | *tạo ca*, *nhận ca mẫu*, *thông báo*, *giao diện tối*, *en* / *vi* (đặt ngôn ngữ), *đổi mật khẩu*, *đăng xuất* | Chạy thao tác đó rồi đóng bảng. Đăng xuất phải Enter hai lần |
 | *hướng dẫn*, hay tên một bài (*điểm danh*, *nhận ca mẫu*…) | Mở trang Hướng dẫn, hoặc chạy thẳng bài từng bước đó. Nhóm này luôn nằm cuối danh sách |
 | Tên một người: *mai* | **Ca của Mai Le** — mở Tất cả ca, lọc sẵn theo người đó. Chỉ gợi ý khi đã gõ, tối đa 6 người |
@@ -1123,9 +1168,9 @@ Việc của admin khi nhân viên quên điểm danh: mở trang **Chờ xác n
 
 > Nếu timeline báo *"Chưa có tài khoản nhân viên"* thì bảng `profiles` đang rỗng — hãy tạo tài khoản trước khi phân ca.
 
-### Trang Tài khoản
+### Trang Ops
 
-Chỉ admin thấy dòng **Tài khoản** trong nút lưới ở góc phải trên cùng (mobile: trong sheet mở ra khi bấm avatar). Danh sách tài khoản (email, vai trò) chỉ đến từ hàm `list_accounts()` của `supabase/011_accounts_private.sql`: máy chủ kiểm tra người gọi là admin rồi mới trả, không phải thì từ chối. Người khác mở thẳng `/accounts` (hay đang tắt khoá giao diện) nhận về lời từ chối, trang báo *Bạn không có quyền truy cập trang này*. Chưa chạy 011 thì trang hiện thông báo vàng, không hiện tài khoản nào. Cần chạy `supabase/007_accounts.sql`; chưa chạy thì trang hiện thông báo vàng và không sửa được gì.
+Trang **Ops** (`/ops`) gộp những việc quản trị team, chia hai tab: **Tài khoản** (mặc định — nội dung của trang *Tài khoản* trước đây) và **Ngân hàng** ([dưới](#tab-ngân-hàng)); tab đang mở nằm trên đường dẫn (`?tab=bank`). Link cũ `/accounts` tự chuyển sang `/ops`. Chỉ admin thấy dòng **Ops** trong nút lưới ở góc phải trên cùng (mobile: trong sheet mở ra khi bấm avatar). Danh sách tài khoản (email, vai trò) chỉ đến từ hàm `list_accounts()` của `supabase/011_accounts_private.sql`: máy chủ kiểm tra người gọi là admin rồi mới trả, không phải thì từ chối. Người khác mở thẳng `/ops` (hay đang tắt khoá giao diện) nhận về lời từ chối, trang báo *Trang này dành cho admin*. Chưa chạy 011 thì trang hiện thông báo vàng, không hiện tài khoản nào. Cần chạy `supabase/007_accounts.sql`; chưa chạy thì trang hiện thông báo vàng và không sửa được gì.
 
 Mỗi dòng là một tài khoản, kèm email và vai trò:
 
@@ -1160,7 +1205,25 @@ Không dùng Table Editor để đặt ngày nghỉ: sửa từng ô thì dễ q
 
 Đổi email hay vai trò không làm ở đây: email theo tài khoản đăng nhập, vai trò đổi trong SQL Editor (mục trên).
 
-Database chặn thật: chỉ admin sửa được tên hiển thị, hiện / ẩn và ngày vào, của bất kỳ ai; ngày nghỉ thì không ai sửa được qua web. Người khác — kể cả sửa dòng của chính mình, kể cả gọi thẳng Supabase API — bị từ chối với *Bạn không có quyền sửa tài khoản.* Thay đổi ở trang này không ghi vào Nhật ký.
+Database chặn thật: chỉ admin sửa được tên hiển thị, hiện / ẩn và ngày vào, của bất kỳ ai; ngày nghỉ thì không ai sửa được qua web. Người khác — kể cả sửa dòng của chính mình, kể cả gọi thẳng Supabase API — bị từ chối với *Bạn không có quyền sửa tài khoản.* Thay đổi ở tab này không ghi vào Nhật ký.
+
+#### Tab Ngân hàng
+
+`/ops?tab=bank` (cần `supabase/019_bank_accounts.sql`; chưa chạy thì tab hiện thông báo vàng). **Chỉ xem**:
+
+- Mỗi tài khoản một dòng, cùng thứ tự với tab Tài khoản (kể cả người đang ẩn và người đã nghỉ — có nhãn **Đã nghỉ**): tên, email, **ngân hàng** (tên ngắn + tên đầy đủ; tên gõ tay cũ có nhãn *Không có trong danh sách ngân hàng*), **số tài khoản** (nút copy bên cạnh), lần cập nhật cuối, và **mã VietQR** nhỏ ở bên phải (quét được từ màn hình bằng điện thoại — xem [Tài khoản ngân hàng](#tài-khoản-ngân-hàng)). Chưa thêm thì ghi *Chưa có*. Đầu tab đếm *n/m người đã thêm*.
+
+Lịch sử thay đổi của mọi người nằm ở tab riêng [Lịch sử ngân hàng](#tab-lịch-sử-ngân-hàng).
+
+**Admin không sửa / xoá / thêm được thông tin ngân hàng của ai** — kể cả của người khác lẫn qua API: mỗi người tự làm ở [Hồ sơ của tôi](#tài-khoản-ngân-hàng). Tab này không có nút sửa nào. Admin sửa của chính mình cũng ở Hồ sơ của tôi như mọi người.
+
+Dữ liệu tab này chỉ máy chủ quyết định: nhân viên mở thẳng link chỉ nhận về thông tin của chính mình (RLS), và trang Ops vẫn báo không có quyền như tab Tài khoản.
+
+#### Tab Lịch sử ngân hàng
+
+`/ops?tab=bank-log` (cần 019): nhật ký riêng của phần ngân hàng, **của mọi người**, mới nhất trước, tối đa 200 dòng — nhãn *Thêm* / *Sửa* / *Xoá*, tên người, thời điểm, giá trị cũ → mới. Dòng do quản trị database sửa thẳng (SQL Editor) ghi thêm *bởi quản trị database*. Không ai sửa / xoá được dòng nào. Tab Ngân hàng và tab này dùng chung một lần tải: chuyển qua lại không tải lại.
+
+Hai tab Ngân hàng và Lịch sử ngân hàng **không lưu xuống máy** để xem offline (khác mọi trang khác): mất mạng thì báo lỗi tải. Như vậy người vừa bị thu quyền admin không mở lại được số tài khoản của cả team từ bản lưu cũ. Phần ngân hàng của chính mình ở Hồ sơ của tôi thì vẫn lưu như thường.
 
 ### Thiết lập Auth cần thiết
 
@@ -1177,7 +1240,7 @@ Database chặn thật: chỉ admin sửa được tên hiển thị, hiện / �
 
 ### Phân quyền
 
-**Anon không có quyền gì.** Mọi nhân viên đã đăng nhập đều **xem** được tất cả ca, tên và hiện / ẩn của mọi người, Tổng kết và Nhật ký. Email và vai trò của người khác thì chỉ admin xem được (011). Luật nào cần chặn thật thì đặt ở database (RLS, trigger, `check`, `now()` của máy chủ); giao diện chỉ phản ánh lại những gì database sẽ từ chối.
+**Anon không có quyền gì.** Mọi nhân viên đã đăng nhập đều **xem** được tất cả ca, tên và hiện / ẩn của mọi người, Tổng kết và Nhật ký. Email và vai trò của người khác thì chỉ admin xem được (011). Tài khoản ngân hàng thì chỉ chính chủ và admin xem được, và chỉ chính chủ sửa được (019). Luật nào cần chặn thật thì đặt ở database (RLS, trigger, `check`, `now()` của máy chủ); giao diện chỉ phản ánh lại những gì database sẽ từ chối.
 
 | Việc | Ai làm được | Cần chạy |
 | --- | --- | --- |
@@ -1189,10 +1252,13 @@ Database chặn thật: chỉ admin sửa được tên hiển thị, hiện / �
 | Đổi nơi trực của lượt | Nhân viên: lượt của mình, chưa điểm danh; trên ca mẫu phải còn ít nhất một nơi. Admin: mọi lượt | 012, 015 |
 | Nhận ca mẫu không kèm nơi trực | **Không ai**, kể cả admin (thêm hộ người khác thì không bị) | 015 |
 | Đổi tên hiển thị, hiện / ẩn người trên bảng | Chỉ **admin**, của bất kỳ ai | 007 |
-| Xem email, vai trò của người khác (trang Tài khoản) | Chỉ **admin** — máy chủ kiểm tra trước khi trả | 011 |
+| Xem email, vai trò của người khác (trang Ops) | Chỉ **admin** — máy chủ kiểm tra trước khi trả | 011 |
 | Đặt ngày vào | Chỉ **admin**. Ngày vào / nghỉ của người khác chỉ admin xem được | 016 |
 | Đặt ngày nghỉ việc | **Không ai** qua web / API, kể cả admin — chỉ trong Supabase Dashboard ([Đặt ngày nghỉ việc](#đặt-ngày-nghỉ-việc)) | 016 |
 | Xem / làm bất cứ gì ngoài hồ sơ của mình khi **đã nghỉ việc** | **Không ai** (đặt nghỉ thì hạ về `staff`; admin lỡ còn ngày nghỉ cũng bị chặn) | 016 |
+| Xem tài khoản ngân hàng + lịch sử thay đổi của nó | **Chính chủ**, và **admin** (của mọi người, tab Ngân hàng) | 019 |
+| Thêm / sửa / xoá tài khoản ngân hàng | **Chỉ chính chủ** — **admin cũng không** sửa được của người khác | 019 |
+| Sửa / xoá / tạo dòng lịch sử thay đổi ngân hàng | **Không ai** — chỉ database tự ghi | 019 |
 | Phong admin | Chỉ làm tay trong SQL Editor ([mục 11](#phong-admin)) | 005 |
 | Sửa / xoá / tạo dòng Nhật ký | **Không ai** qua ứng dụng ([mục 9b](#9b-nhật-ký-thao-tác)) | 003 |
 
@@ -1207,7 +1273,7 @@ src/
 ├── auth/           # Xác thực: interface + bản mock + bản Supabase
 ├── data/           # Truy cập dữ liệu: interface, hai backend, bộ bọc offline + bản lưu IndexedDB, bộ đệm ca (shiftStore), ScheduleContext (hook đọc / ghi)
 ├── components/     # Timeline, WeekCalendar (lịch tuần máy tính), WeekGrid, MonthGrid, SummaryGrid, form ca, Modal, Select, Checkbox, DateInput, header, menu…
-├── pages/          # Login, Lịch, Tất cả ca, Tổng kết, Ca của tôi, Chờ xác nhận, Nhật ký, Trạng thái, Tài khoản, Hướng dẫn
+├── pages/          # Login, Lịch, Tất cả ca, Tổng kết, Ca của tôi, Chờ xác nhận, Nhật ký, Trạng thái, Ops, Hồ sơ của tôi, Hướng dẫn
 ├── help/           # Nội dung trang Hướng dẫn (content.ts), kịch bản wizard (tours.ts), TourProvider
 ├── notifications/  # Thông báo: popup + ngăn thông báo, lưu ở localStorage
 ├── pwa/            # Service worker (đăng ký, bản mới) và cài ứng dụng
@@ -1215,7 +1281,7 @@ src/
 ├── i18n/           # Từ điển vi/en và provider
 ├── lib/            # Hàm thuần: thời gian, màu, tổng kết, luật điểm danh phía client, lọc, URL, giao diện (themeGradient, themeTemplates), các probe của trang Trạng thái…
 └── types.ts        # Kiểu dữ liệu, khớp 1:1 với cột trong Supabase
-supabase/           # schema.sql rồi 002…018, chạy tay theo thứ tự trong SQL Editor
+supabase/           # schema.sql rồi 002…020, chạy tay theo thứ tự trong SQL Editor
 ```
 
 Thứ tự bọc của ứng dụng: `ThemeProvider → I18nProvider → AuthProvider → BrowserRouter`; các trang cần đăng nhập nằm trong `ProtectedRoute`, bên trong là `NotificationProvider → ScheduleProvider → ShiftEditorProvider → TourProvider → AppLayout`.

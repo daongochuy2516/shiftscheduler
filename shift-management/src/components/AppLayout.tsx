@@ -604,12 +604,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
             {isAdmin && (
               <NavLink
-                to="/accounts"
+                to="/ops"
                 onClick={() => setAccountOpen(false)}
                 className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 transition active:bg-slate-100"
               >
                 <SheetIcon icon={UserCog} tone="bg-slate-100 text-slate-600" />
-                {t('nav.accounts')}
+                {t('nav.ops')}
               </NavLink>
             )}
 

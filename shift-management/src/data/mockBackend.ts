@@ -3,6 +3,10 @@ import type {
   ActionLogPage,
   ActionLogQuery,
   AssignmentInput,
+  BankAccount,
+  BankAccountInput,
+  BankAccountLog,
+  BankLogAction,
   Location,
   LocationInput,
   Profile,
@@ -60,6 +64,13 @@ import {
 } from './mockAccounts'
 import { hasLeft, isActiveAdmin } from '../lib/employment'
 import { MAX_THEME_PRESETS } from '../lib/themeGradient'
+import {
+  BANK_LOG_LIMIT,
+  BANK_OWNER_ONLY_MESSAGE,
+  findBank,
+  normalizeBankInput,
+  validateBankInput,
+} from '../lib/bank'
 
 // v4: thêm nơi trực (012) và gộp ca mẫu thành Sáng / Chiều / Tối.
 const STORAGE_KEY = 'scheduler.mock.v4'
@@ -73,6 +84,10 @@ interface Snapshot {
   logs: ActionLog[]
   /** Giao diện đã lưu của mọi tài khoản mẫu (017); đọc / ghi lọc theo người. */
   themePresets: ThemePreset[]
+  /** Tài khoản ngân hàng (019) của mọi người; đọc / ghi lọc theo người. */
+  bankAccounts: BankAccount[]
+  /** Nhật ký riêng của tài khoản ngân hàng (019), mới trước. */
+  bankLogs: BankAccountLog[]
   // Tài khoản (kể cả phần admin đã sửa) nằm ở mockAccounts.ts: đăng nhập
   // mock cũng cần đọc.
 }
@@ -85,6 +100,8 @@ function seed(): Snapshot {
     locations: MOCK_LOCATIONS,
     logs: [],
     themePresets: [],
+    bankAccounts: [],
+    bankLogs: [],
   }
 }
 
@@ -102,6 +119,9 @@ function load(): Snapshot {
           ...p,
           glass: p.glass === true,
         })),
+        // Dữ liệu mẫu lưu trước 019.
+        bankAccounts: saved.bankAccounts ?? [],
+        bankLogs: saved.bankLogs ?? [],
         assignments: saved.assignments.map((a) => ({
           ...a,
           location_ids: a.location_ids ?? [],
@@ -402,6 +422,61 @@ function themeOwner(): UUID {
   const id = me()
   if (!id) throw new Error('permission denied for table theme_presets')
   return id
+}
+
+// ---- tài khoản ngân hàng: bản sao bảng + RLS + trigger của 019 ----
+// Câu báo lỗi giống hệt bản Postgres / supabaseBackend.
+
+function bankCheck(constraint: string): Error {
+  return new Error(
+    `new row for relation "bank_accounts" violates check constraint "${constraint}"`,
+  )
+}
+
+/**
+ * Người đang đăng nhập được xem dòng của ai: của mình, hoặc mọi người nếu là
+ * admin đang làm (RLS "read own or admin"). Không có phiên = anon, không có
+ * quyền gì trên bảng.
+ */
+function bankReader(table: string): (userId: UUID) => boolean {
+  const viewer = currentMockProfile()
+  if (!viewer) throw new Error(`permission denied for table ${table}`)
+  const admin = isActiveAdmin(viewer)
+  return (userId) => admin || userId === viewer.id
+}
+
+/**
+ * Chỉ chính chủ — admin cũng không (trigger `enforce_bank_account_rules`).
+ * Trả về id của chính chủ.
+ */
+function bankOwner(userId: UUID): UUID {
+  const id = me()
+  if (!id) throw new Error('permission denied for table bank_accounts')
+  if (userId !== id) throw new Error(BANK_OWNER_ONLY_MESSAGE)
+  return id
+}
+
+/** Bản sao trigger `record_bank_account_log()`: một thao tác = một dòng. */
+function pushBankLog(
+  userId: UUID,
+  action: BankLogAction,
+  before: BankAccount | null,
+  after: BankAccount | null,
+) {
+  state.bankLogs = [
+    {
+      id: uid('banklog'),
+      user_id: userId,
+      actor_id: me(),
+      action,
+      old_bank_name: before?.bank_name ?? null,
+      old_account_number: before?.account_number ?? null,
+      new_bank_name: after?.bank_name ?? null,
+      new_account_number: after?.account_number ?? null,
+      created_at: new Date().toISOString(),
+    },
+    ...state.bankLogs,
+  ]
 }
 
 /** Bản sao trigger của 008: chỉ admin tạo / sửa / xoá ca mẫu. */
@@ -1410,6 +1485,77 @@ const baseBackend: SchedulerBackend = {
     await delay(null)
   },
 
+  // ---- tài khoản ngân hàng (019) ----
+  // Không pushLog: bản thật ghi vào nhật ký riêng, không vào Nhật ký chung.
+  // Không vào Realtime nên ghi bằng `save()`, như giao diện đã lưu.
+
+  async listBankAccounts(userId: UUID | null): Promise<BankAccount[]> {
+    const canSee = bankReader('bank_accounts')
+    return delay(
+      state.bankAccounts
+        .filter((b) => canSee(b.user_id) && (!userId || b.user_id === userId))
+        .sort((a, b) => a.user_id.localeCompare(b.user_id))
+        .map((b) => ({ ...b })),
+    )
+  },
+
+  async listBankAccountLogs(userId: UUID | null): Promise<BankAccountLog[]> {
+    const canSee = bankReader('bank_account_logs')
+    return delay(
+      state.bankLogs
+        .filter((l) => canSee(l.user_id) && (!userId || l.user_id === userId))
+        .slice(0, BANK_LOG_LIMIT)
+        .map((l) => ({ ...l })),
+    )
+  },
+
+  async saveBankAccount(userId: UUID, input: BankAccountInput) {
+    const owner = bankOwner(userId)
+    // Như trigger: chuẩn hoá rồi mới xét các check.
+    const fields = normalizeBankInput(input)
+    const errors = validateBankInput(fields)
+    // Postgres xét các check theo thứ tự tên: account_number_valid →
+    // bank_name_known (020: tên rỗng / quá dài cũng không có trong danh sách)
+    // → bank_name_valid.
+    if (errors.account_number) throw bankCheck('bank_accounts_account_number_valid')
+    if (!findBank(fields.bank_name)) throw bankCheck('bank_accounts_bank_name_known')
+    if (errors.bank_name) throw bankCheck('bank_accounts_bank_name_valid')
+    const before = state.bankAccounts.find((b) => b.user_id === owner) ?? null
+    const now = new Date().toISOString()
+    const after: BankAccount = {
+      user_id: owner,
+      ...fields,
+      created_at: before?.created_at ?? now,
+      updated_at: now,
+    }
+    state.bankAccounts = [
+      ...state.bankAccounts.filter((b) => b.user_id !== owner),
+      after,
+    ]
+    // Lưu lại đúng giá trị cũ: trigger không ghi nhật ký.
+    if (!before) pushBankLog(owner, 'created', null, after)
+    else if (
+      before.bank_name !== after.bank_name ||
+      before.account_number !== after.account_number
+    ) {
+      pushBankLog(owner, 'updated', before, after)
+    }
+    save()
+    await delay(null)
+  },
+
+  async deleteBankAccount(userId: UUID) {
+    const owner = bankOwner(userId)
+    const before = state.bankAccounts.find((b) => b.user_id === owner)
+    // Không còn (đã xoá ở máy khác): 0 dòng, không lỗi — như bản thật.
+    if (before) {
+      state.bankAccounts = state.bankAccounts.filter((b) => b.user_id !== owner)
+      pushBankLog(owner, 'deleted', before, null)
+      save()
+    }
+    await delay(null)
+  },
+
   // ---- action log ----
 
   listActionLogs(query: ActionLogQuery): Promise<ActionLogPage> {
@@ -1487,6 +1633,10 @@ function guardLeft(b: SchedulerBackend): SchedulerBackend {
     createThemePreset: (i) => (left() ? deny() : b.createThemePreset(i)),
     updateThemePreset: (id, i) => (left() ? deny() : b.updateThemePreset(id, i)),
     deleteThemePreset: (id) => (left() ? deny() : b.deleteThemePreset(id)),
+    listBankAccounts: (u) => (left() ? delay([]) : b.listBankAccounts(u)),
+    listBankAccountLogs: (u) => (left() ? delay([]) : b.listBankAccountLogs(u)),
+    saveBankAccount: (u, i) => (left() ? deny() : b.saveBankAccount(u, i)),
+    deleteBankAccount: (u) => (left() ? deny() : b.deleteBankAccount(u)),
   }
 }
 
