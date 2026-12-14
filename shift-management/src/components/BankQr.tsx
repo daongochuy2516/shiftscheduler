@@ -269,7 +269,7 @@ export function BankQr({
  * tự dựng cùng nội dung chuyển khoản.
  *
  * Gắn thẳng vào `body` (portal): thẻ chứa mã là thẻ `glass`, lớp phủ `fixed`
- * nằm trong đó có thể bị giới hạn theo thẻ (xem docs/agent.md, Liquid Glass).
+ * nằm trong đó có thể bị giới hạn theo thẻ (xem docs/theme.md, Liquid Glass).
  * Thoáng qua như menu → không lên URL.
  *
  * Hiệu ứng "phóng": mở thì tấm ảnh bắt đầu ở đúng chỗ + cỡ của mã nhỏ (phần
