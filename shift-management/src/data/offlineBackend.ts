@@ -218,8 +218,8 @@ export function withOfflineCache(inner: SchedulerBackend): SchedulerBackend {
     createTemplate: online((input) => inner.createTemplate(input)),
     updateTemplate: online((id, input) => inner.updateTemplate(id, input)),
     deleteTemplate: online((id) => inner.deleteTemplate(id)),
-    claimTemplate: online((templateId, date, userId, locationIds) =>
-      inner.claimTemplate(templateId, date, userId, locationIds),
+    claimTemplate: online((templateId, date, userId, locationIds, times) =>
+      inner.claimTemplate(templateId, date, userId, locationIds, times),
     ),
     createLocation: online((input) => inner.createLocation(input)),
     updateLocation: online((id, input) => inner.updateLocation(id, input)),

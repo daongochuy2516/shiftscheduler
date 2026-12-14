@@ -29,6 +29,7 @@ import type {
 import { useAuth } from '../auth/AuthContext'
 import { useTheme } from '../theme/ThemeContext'
 import { backend, isRecordId } from './index'
+import type { ClaimTimes } from './backend'
 import { sortLocations } from '../lib/locations'
 import { isListed } from '../lib/profiles'
 import { OFFLINE_ERROR_MESSAGE, isNetworkError } from '../lib/network'
@@ -116,12 +117,15 @@ interface ScheduleContextValue {
   /**
    * Claims one template across several days in one go, at `locationIds`
    * (`[]` = none). A day already claimed gets any new locations added.
+   * `times` = the claimer's own hours for new assignments (`null` = the
+   * template's); days already claimed keep theirs.
    */
   claimTemplate: (
     templateId: UUID,
     dates: string[],
     userId: UUID,
     locationIds: UUID[],
+    times: ClaimTimes | null,
   ) => Promise<void>
   /**
    * Giao diện gradient đã lưu của mình (017), cũ trước mới sau. `null` = 017
@@ -482,13 +486,14 @@ export function ScheduleProvider({ children }: { children: ReactNode }) {
       dates: string[],
       userId: UUID,
       locationIds: UUID[],
+      times: ClaimTimes | null,
     ) => {
       // Sequential rather than parallel: each day may have to create the
       // shift first, and the unique index would reject a burst of inserts.
       // One refresh at the end instead of one per day.
       try {
         for (const date of dates) {
-          await backend.claimTemplate(templateId, date, userId, locationIds)
+          await backend.claimTemplate(templateId, date, userId, locationIds, times)
         }
       } finally {
         await refresh()
