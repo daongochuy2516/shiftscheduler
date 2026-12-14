@@ -33,6 +33,31 @@ export interface ThemePresetList {
   glass: boolean
 }
 
+/** Giờ riêng của người nhận ca mẫu (`HH:mm`), thay cho giờ của ca mẫu. */
+export interface ClaimTimes {
+  start_time: string
+  end_time: string
+}
+
+/**
+ * Câu báo khi giờ nhận ca không hợp lệ — hai backend dùng chung, kiểm tra
+ * trước khi ghi gì để không tạo ca rồi phải xoá.
+ */
+export const CLAIM_TIME_RANGE_MESSAGE = 'Giờ kết thúc phải sau giờ bắt đầu.'
+
+/** Giờ cho lượt mới khi nhận ca mẫu; ném lỗi nếu khoảng giờ sai. */
+export function claimAssignmentTimes(
+  template: { start_time: string; end_time: string },
+  times: ClaimTimes | null,
+): ClaimTimes {
+  if (!times) return { start_time: template.start_time, end_time: template.end_time }
+  if (!/^\d{2}:\d{2}$/.test(times.start_time) || !/^\d{2}:\d{2}$/.test(times.end_time)) {
+    throw new Error(CLAIM_TIME_RANGE_MESSAGE)
+  }
+  if (times.end_time <= times.start_time) throw new Error(CLAIM_TIME_RANGE_MESSAGE)
+  return times
+}
+
 /**
  * The whole data surface the UI depends on. The mock backend and the Supabase
  * backend both implement this, so switching is a one-line change in
@@ -112,12 +137,18 @@ export interface SchedulerBackend {
    * sent). A second claim by the same person adds any new locations to their
    * existing assignment ("Sáng – Fanpage" then "Sáng – Discord" = one
    * assignment with both); with nothing new it is a no-op.
+   *
+   * `times` = the claimer's own hours for a NEW assignment (e.g. 20:00–23:00
+   * in an 18:00–23:00 shift); `null` = the template's hours. The shift itself
+   * always keeps the template's hours, and a day already claimed keeps its
+   * assignment's hours (change them in the shift form).
    */
   claimTemplate(
     templateId: UUID,
     date: string,
     userId: UUID,
     locationIds: UUID[],
+    times: ClaimTimes | null,
   ): Promise<void>
 
   // ---- nơi trực (012) ----

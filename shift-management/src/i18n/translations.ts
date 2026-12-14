@@ -419,6 +419,10 @@ export const en = {
     'Days you already claimed (not yet checked in) can be picked again to add locations.',
   'claim.addLocations': 'Already claimed — pick to add the chosen locations',
   'claim.legendAddLocations': 'Claimed, locations can be added',
+  'claim.editTime': 'Change hours',
+  'claim.yourTime': 'Your hours',
+  'claim.timeHint': 'Only your part changes — the shift stays {{range}}.',
+  'claim.timeKeepsClaimed': 'Days already claimed keep their hours.',
 
   // ---- change password ----
   'pwd.title': 'Change password',
@@ -1304,6 +1308,10 @@ export const vi: Record<Exclude<DictKey, EnglishOnlyKey>, string> = {
     'Ngày đã nhận (chưa điểm danh) vẫn chọn lại được để thêm nơi trực.',
   'claim.addLocations': 'Đã nhận — chọn để thêm nơi trực đang chọn',
   'claim.legendAddLocations': 'Đã nhận, thêm được nơi trực',
+  'claim.editTime': 'Đổi giờ',
+  'claim.yourTime': 'Giờ của bạn',
+  'claim.timeHint': 'Chỉ đổi giờ của bạn, ca vẫn là {{range}}.',
+  'claim.timeKeepsClaimed': 'Ngày đã nhận giữ nguyên giờ cũ.',
 
   // ---- change password ----
   'pwd.title': 'Đổi mật khẩu',

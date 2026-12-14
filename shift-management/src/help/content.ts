@@ -160,6 +160,7 @@ const vi: HelpSection[] = [
       {
         type: 'list',
         items: [
+          'Chỉ trực được một phần ca? Bấm **Đổi giờ** cạnh tên ca rồi sửa **Từ / Đến** (ví dụ ca Tối 18:00 – 23:00, bạn chỉ làm 20:00 – 23:00). Chỉ lượt của bạn đổi giờ, ca vẫn giữ giờ của mẫu; **Cả ca** để về giờ mẫu. App không nhớ giờ này — lần nhận sau tự sửa lại. Ngày đã nhận rồi giữ nguyên giờ cũ.',
           'Ngày đã nhận mà **chưa điểm danh** vẫn chọn lại được: nhận lại với nơi trực khác thì nơi đó được **thêm vào lượt sẵn có** — vẫn một lượt, giờ không đổi, chỉ thêm nơi trực. Ngày đã điểm danh thì không thêm nơi trực được nữa.',
           'Nơi trực hiện thành **nhãn màu** cạnh tên bạn trong ca, trên lịch và trong danh sách ca.',
         ],
@@ -505,6 +506,7 @@ const en: HelpSection[] = [
       {
         type: 'list',
         items: [
+          'Only free for part of the shift? Press **Change hours** next to the shift name and edit **From / To** (say the Evening shift is 18:00 – 23:00 but you work 20:00 – 23:00). Only your assignment gets those hours — the shift keeps the template’s; **Whole shift** goes back to them. The app does not remember these hours: set them again on your next claim. Days you already claimed keep their hours.',
           'Days you already claimed but **have not checked in** on can be picked again: claiming again with another location **adds it to your existing assignment** — still one assignment, same hours, one more location. Once checked in, a day cannot take new locations.',
           'Locations show as **coloured chips** next to your name in the shift, on the schedule and in shift lists.',
         ],

@@ -41,6 +41,8 @@ import {
 } from '../lib/locations'
 import {
   ForbiddenError,
+  claimAssignmentTimes,
+  type ClaimTimes,
   type SchedulerBackend,
   type ThemePresetList,
 } from './backend'
@@ -1223,9 +1225,12 @@ const baseBackend: SchedulerBackend = {
     date: string,
     userId: UUID,
     locationIds: UUID[],
+    times: ClaimTimes | null,
   ) {
     const template = state.templates.find((t) => t.id === templateId)
     if (!template) throw new Error('Template not found')
+    // Như bản Supabase: xét giờ trước khi ghi gì; giờ riêng chỉ cho lượt mới.
+    const assignmentTimes = claimAssignmentTimes(template, times)
     const location_ids = normalizeLocationIds(locationIds)
     // Hộp nhận ca chỉ đưa nơi trực đang bật. Bản Supabase kiểm tra điều này
     // bằng một lần đọc trước khi ghi gì (với mọi vai trò — phía client không
@@ -1300,8 +1305,8 @@ const baseBackend: SchedulerBackend = {
         id: uid('a'),
         shift_id: shift.id,
         user_id: userId,
-        start_time: template.start_time,
-        end_time: template.end_time,
+        start_time: assignmentTimes.start_time,
+        end_time: assignmentTimes.end_time,
         status: 'pending',
         confirmed_at: null,
         note: null,
@@ -1316,7 +1321,8 @@ const baseBackend: SchedulerBackend = {
         entity_type: 'assignment',
         entity_id: created.id,
         summary:
-          `Nhận ca ${shift.title} ngày ${date} (${template.start_time}-${template.end_time})` +
+          // Bản thật (012) ghi giờ của lượt, không phải của ca.
+          `Nhận ca ${shift.title} ngày ${date} (${created.start_time}-${created.end_time})` +
           locationSuffix(names),
         new_data: { ...created },
         metadata: {
@@ -1471,7 +1477,8 @@ function guardLeft(b: SchedulerBackend): SchedulerBackend {
     createTemplate: (i) => (left() ? deny() : b.createTemplate(i)),
     updateTemplate: (id, i) => (left() ? deny() : b.updateTemplate(id, i)),
     deleteTemplate: (id) => (left() ? deny() : b.deleteTemplate(id)),
-    claimTemplate: (t, d, u, l) => (left() ? deny() : b.claimTemplate(t, d, u, l)),
+    claimTemplate: (t, d, u, l, h) =>
+      left() ? deny() : b.claimTemplate(t, d, u, l, h),
     createLocation: (i) => (left() ? deny() : b.createLocation(i)),
     updateLocation: (id, i) => (left() ? deny() : b.updateLocation(id, i)),
     deleteLocation: (id) => (left() ? deny() : b.deleteLocation(id)),

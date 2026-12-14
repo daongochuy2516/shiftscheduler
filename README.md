@@ -443,6 +443,8 @@ Hộp thoại này nằm trên đường dẫn (`claim=<id ca mẫu>`): gửi li
 
 **Nơi trực** (hàng chip đầu hộp thoại, cần 012): bấm để chọn **một hoặc nhiều** nơi bạn sẽ trực. **Bắt buộc chọn ít nhất một**, với mọi người kể cả admin — bấm Nhận khi chưa chọn sẽ bị nhắc chọn; database chặn cả khi gọi thẳng API (*Nhận ca phải chọn ít nhất một nơi trực.*, cần 015). Lựa chọn được nhớ trên trình duyệt (theo tài khoản) cho lần nhận sau. Chỉ hiện các nơi đang bật. **Chưa có nơi trực nào đang bật** (admin chưa tạo, hoặc đã ẩn hết) thì hộp thoại hiện thông báo vàng *Chưa có nơi trực nào để chọn — nhờ admin thêm trong Quản lý nơi trực.* và nút Nhận bị khoá: chưa ai nhận ca được cho tới khi admin thêm nơi trực. Nếu danh sách nơi trực chỉ là **chưa tải được** (vd mở app lúc mất mạng) thì thông báo là *Chưa tải được danh sách nơi trực — kiểm tra kết nối rồi thử lại.* kèm nút **Thử lại**. Chưa chạy 012 thì không có hàng này và nhận ca như cũ, không cần nơi trực.
 
+**Giờ của bạn** (nút **Đổi giờ** trong khung tên ca, đầu hộp thoại): mặc định bạn nhận đúng khung giờ của ca mẫu. Bấm **Đổi giờ** để mở hai ô **Từ / Đến** và đặt khung giờ riêng — ví dụ ca *Tối* 18:00 – 23:00 nhưng bạn chỉ trực được 20:00 – 23:00. Khung tên ca khi đó gạch giờ của mẫu và ghi giờ mới bên cạnh. Chỉ **lượt của bạn** đổi giờ, ca vẫn giữ giờ của mẫu (người khác nhận cùng ca vẫn theo giờ mẫu). Giờ kết thúc phải sau giờ bắt đầu (ca qua nửa đêm chưa hỗ trợ), sai thì có dòng đỏ và nút Nhận bị khoá. Nút **Cả ca** về lại giờ của mẫu. Giờ riêng **không được nhớ**: lần nhận sau mở ra lại là giờ của mẫu. Giờ riêng chỉ áp cho **ngày nhận mới** — ngày đã nhận (kể cả ô viền nét đứt, chỉ để thêm nơi trực) giữ nguyên giờ cũ; muốn sửa thì mở ca đó trong form ca.
+
 Đã nhận rồi thì trên ca sinh từ ca mẫu, nhân viên **không bỏ được nơi trực cuối cùng** của lượt mình (*Lượt của ca mẫu phải giữ ít nhất một nơi trực.*): muốn đổi nơi, chọn nơi mới trước rồi bỏ nơi cũ. Lượt cũ vốn chưa có nơi trực nào thì vẫn sửa giờ / ghi chú / điểm danh bình thường.
 
 **Chọn nhanh** (hàng chip phía trên):
@@ -473,7 +475,7 @@ Với mỗi ngày được chọn, hệ thống làm đúng ba việc:
 
 1. Nếu ngày đó **chưa ai** nhận ca mẫu này → tạo ca thật từ mẫu.
 2. Nếu **đã có người** nhận → bạn được thêm vào **chính ca đó**.
-3. Bạn được phân công với khung giờ của mẫu, trạng thái **Chờ xác nhận**, và các nơi trực đã chọn.
+3. Bạn được phân công với khung giờ của mẫu (hoặc **giờ riêng** nếu đã bấm *Đổi giờ*), trạng thái **Chờ xác nhận**, và các nơi trực đã chọn.
 4. Nếu **bạn đã có trong ca đó** → không tạo lượt thứ hai: nơi trực mới được **cộng thêm** vào lượt sẵn có (giờ, trạng thái, ghi chú giữ nguyên). Ví dụ nhận *Sáng* với Fanpage, rồi nhận lại *Sáng* cùng ngày với Discord → một lượt hai nơi trực *Fanpage, Discord*. Không có nơi nào mới, hoặc lượt đó **đã điểm danh**, thì không làm gì (cần đổi nơi trực của lượt đã điểm danh thì nhờ admin sửa trong form ca).
 
 > Một ca mẫu + một ngày = **đúng một ca**. Ràng buộc này nằm ở tầng cơ sở dữ liệu, nên hai người bấm cùng lúc cũng không tạo ra ca trùng.

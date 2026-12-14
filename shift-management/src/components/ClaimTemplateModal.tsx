@@ -11,7 +11,7 @@ import {
   startOfMonth,
   startOfWeek,
 } from 'date-fns'
-import { AlertTriangle, Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
 import type { Location, ShiftTemplate, UUID } from '../types'
 import { useI18n } from '../i18n/I18nContext'
 import { useAuth } from '../auth/AuthContext'
@@ -48,6 +48,15 @@ function saveLocations(userId: UUID, ids: UUID[]) {
   } catch {
     // Không nhớ được thì lần sau chọn lại — không ảnh hưởng việc nhận ca.
   }
+}
+
+/** Ô giờ, cùng kiểu với form ca (chế độ Đơn giản); viền đỏ khi khoảng giờ sai. */
+function timeInputClass(invalid: boolean): string {
+  return `glass-field w-full min-h-11 sm:min-h-0 rounded-md border bg-white px-2.5 py-1.5 text-base sm:text-sm text-slate-900 shadow-xs outline-none transition focus:ring-2 ${
+    invalid
+      ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20'
+      : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500/20'
+  }`
 }
 
 function isColorKey(value: unknown): value is ShiftColorKey {
@@ -126,10 +135,29 @@ export function ClaimTemplateModal({
     () => new Set(readSavedLocations(user?.id)),
   )
   const [initialPicked] = useState(() => new Set(pickedRaw))
+
+  // ---- hours ----
+  // Giờ riêng của người nhận (vd chỉ 20:00–23:00 trong ca 18:00–23:00). Cố ý
+  // không nhớ giữa các lần mở: mỗi lần nhận tự sửa nếu cần.
+  const [editingTime, setEditingTime] = useState(false)
+  const [startTime, setStartTime] = useState(template.start_time)
+  const [endTime, setEndTime] = useState(template.end_time)
+  const customTime =
+    startTime !== template.start_time || endTime !== template.end_time
+  /** Ô giờ bị xoá trắng cũng là sai, như giờ kết thúc không sau giờ bắt đầu. */
+  const timeInvalid = !startTime || !endTime || endTime <= startTime
+
+  function resetTime() {
+    setStartTime(template.start_time)
+    setEndTime(template.end_time)
+    setEditingTime(false)
+  }
+
   const dirty =
     !(selected.size === 1 && selected.has(initialDay)) ||
     pickedRaw.size !== initialPicked.size ||
-    [...pickedRaw].some((id) => !initialPicked.has(id))
+    [...pickedRaw].some((id) => !initialPicked.has(id)) ||
+    customTime
   const [locationError, setLocationError] = useState(false)
   /** Nơi trực đang chọn, chỉ những nơi còn chọn được, theo thứ tự hiển thị. */
   const pickedIds = useMemo(
@@ -286,7 +314,7 @@ export function ClaimTemplateModal({
   }
 
   async function handleClaim() {
-    if (!user || effectiveSelected.length === 0 || noLocations) return
+    if (!user || effectiveSelected.length === 0 || noLocations || timeInvalid) return
     if (needLocations && pickedIds.length === 0) {
       setLocationError(true)
       return
@@ -295,13 +323,16 @@ export function ClaimTemplateModal({
     // Sorted so a partial failure leaves the earliest days done.
     const dates = effectiveSelected
     const params = { title: template.title, count: dates.length }
+    const times = customTime ? { start_time: startTime, end_time: endTime } : null
     try {
-      await claimTemplate(template.id, dates, user.id, pickedIds)
+      await claimTemplate(template.id, dates, user.id, pickedIds, times)
       if (needLocations) saveLocations(user.id, pickedIds)
+      // Chi tiết là chuỗi thô (không phụ thuộc ngôn ngữ): ngày, kèm giờ riêng.
+      const dayList = dates.map((d) => format(fromDateKey(d), 'd/M')).join(', ')
       notify.success(
         'notif.claim.done',
         params,
-        dates.map((d) => format(fromDateKey(d), 'd/M')).join(', '),
+        times ? `${dayList} · ${formatRange(startTime, endTime)}` : dayList,
       )
       onClose()
     } catch (err) {
@@ -347,7 +378,9 @@ export function ClaimTemplateModal({
             data-tour="claim-submit"
             className="rounded-md btn-gradient bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={handleClaim}
-            disabled={saving || effectiveSelected.length === 0 || noLocations}
+            disabled={
+              saving || effectiveSelected.length === 0 || noLocations || timeInvalid
+            }
           >
             {saving
               ? t('tpl.claiming')
@@ -358,14 +391,89 @@ export function ClaimTemplateModal({
     >
       <div className="space-y-4">
         {/* ---- which shift ---- */}
-        <div
-          className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 ${color.block}`}
-        >
-          <span className={`h-2.5 w-2.5 rounded-full ${color.dot}`} />
-          <span className="text-sm font-medium">{template.title}</span>
-          <span className="text-xs opacity-75">
-            {formatRange(template.start_time, template.end_time)}
-          </span>
+        <div>
+          <div
+            className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3 py-2 ${color.block}`}
+          >
+            <span className={`h-2.5 w-2.5 rounded-full ${color.dot}`} />
+            <span className="text-sm font-medium">{template.title}</span>
+            {customTime && !timeInvalid ? (
+              <>
+                <span className="text-xs tabular-nums line-through opacity-60">
+                  {formatRange(template.start_time, template.end_time)}
+                </span>
+                <span className="text-xs font-medium tabular-nums">
+                  {formatRange(startTime, endTime)}
+                </span>
+              </>
+            ) : (
+              <span className="text-xs tabular-nums opacity-75">
+                {formatRange(template.start_time, template.end_time)}
+              </span>
+            )}
+            {!editingTime && (
+              <button
+                type="button"
+                onClick={() => setEditingTime(true)}
+                className="-my-1 ml-auto inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-xs font-medium opacity-80 transition hover:opacity-100 hover:underline sm:min-h-0 sm:py-1"
+              >
+                <Clock className="h-3.5 w-3.5" />
+                {t('claim.editTime')}
+              </button>
+            )}
+          </div>
+
+          {editingTime && (
+            <div className="mt-2">
+              <p className="mb-1.5 text-xs font-medium text-slate-600">
+                {t('claim.yourTime')}
+              </p>
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="min-w-0 flex-1 sm:w-28 sm:flex-none">
+                  <label className="mb-1 block text-xs text-slate-500" htmlFor="claim-start">
+                    {t('common.from')}
+                  </label>
+                  <input
+                    id="claim-start"
+                    type="time"
+                    className={timeInputClass(timeInvalid)}
+                    value={startTime}
+                    onChange={(e) => setStartTime(e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 flex-1 sm:w-28 sm:flex-none">
+                  <label className="mb-1 block text-xs text-slate-500" htmlFor="claim-end">
+                    {t('common.to')}
+                  </label>
+                  <input
+                    id="claim-end"
+                    type="time"
+                    className={timeInputClass(timeInvalid)}
+                    value={endTime}
+                    onChange={(e) => setEndTime(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={resetTime}
+                  className="glass-btn min-h-11 rounded-md border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 sm:min-h-0 sm:py-1.5"
+                >
+                  {t('shiftSimple.wholeShift')}
+                </button>
+              </div>
+              {timeInvalid ? (
+                <p className="mt-1 text-xs text-rose-600">{t('shift.errRowRange')}</p>
+              ) : (
+                <p className="mt-1 text-xs text-slate-500">
+                  {t('claim.timeHint', {
+                    range: formatRange(template.start_time, template.end_time),
+                  })}
+                  {customTime && claimedLocations.size > 0 &&
+                    ` ${t('claim.timeKeepsClaimed')}`}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* ---- locations ---- */}

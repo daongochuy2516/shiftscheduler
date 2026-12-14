@@ -26,6 +26,8 @@ import { getSupabase } from '../lib/supabaseClient'
 import { normalizeTime } from '../lib/time'
 import {
   ForbiddenError,
+  claimAssignmentTimes,
+  type ClaimTimes,
   type SchedulerBackend,
   type ThemePresetList,
 } from './backend'
@@ -635,6 +637,7 @@ export const supabaseBackend: SchedulerBackend = {
     date: string,
     userId: UUID,
     locationIds: UUID[],
+    times: ClaimTimes | null,
   ) {
     const supabase = getSupabase()
 
@@ -644,6 +647,9 @@ export const supabaseBackend: SchedulerBackend = {
       .eq('id', templateId)
       .single()
     if (templateError) fail('Could not load the template', templateError)
+    // Giờ riêng chỉ áp cho lượt mới; ca vẫn theo giờ ca mẫu (trigger 010 ép
+    // giờ của ca sinh từ ca mẫu). Kiểm tra trước khi ghi gì, như bản mock.
+    const assignmentTimes = claimAssignmentTimes(template, times)
 
     // Chỉ đọc / gửi `location_ids` khi có chọn nơi trực: chưa chạy 012 thì
     // cột chưa có, nhắc tới nó là hỏng cả truy vấn.
@@ -779,8 +785,8 @@ export const supabaseBackend: SchedulerBackend = {
       .insert({
         shift_id: shiftId,
         user_id: userId,
-        start_time: template.start_time,
-        end_time: template.end_time,
+        start_time: assignmentTimes.start_time,
+        end_time: assignmentTimes.end_time,
         status: 'pending',
         note: null,
         ...(withLocations ? { location_ids: locationIds } : {}),
